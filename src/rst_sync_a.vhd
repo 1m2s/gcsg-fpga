@@ -1,5 +1,5 @@
---! @file    rst_sync_a.vhd
---! @brief   Reset synchronizer, architecture
+--! @file  rst_sync_a.vhd
+--! @brief  Reset synchronizer, architecture
 --! @author  M.Sellami
 --------------------------------------------------------------------------
 

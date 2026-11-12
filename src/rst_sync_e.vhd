@@ -1,6 +1,6 @@
---! @file rst _sync_e.vhd 
---! @brief Reset synchronizer, entity
---! @author M.SELLAMI
+--! @file  rst _sync_e.vhd 
+--! @brief  Reset synchronizer, entity
+--! @author  M.Sellami
 --------------------------------------------------------------------------
 
 LIBRARY ieee;

@@ -1,0 +1,23 @@
+name: ci
+
+on: push
+
+jobs:
+  sim:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GHDL
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ghdl
+      - name: Run all testbenches
+        run: |
+          ghdl -i src/*.vhd tb/*.vhd
+          for f in tb/tb_*.vhd; do
+            tb=$(basename "$f" .vhd)_e
+            echo "== $tb"
+            ghdl -m "$tb"
+            ghdl -r "$tb" 2>&1 | tee run.log
+            grep -q "Everything is fine" run.log
+          done

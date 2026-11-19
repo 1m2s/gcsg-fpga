@@ -1,18 +1,33 @@
 --! @file  gcsg_pkg.vhd
---! @brief  Constants and components of the GCSG project
+--! @brief  Constants, types and components of the GCSG project
 --! @author  M.Sellami
 --------------------------------------------------------------------------
 
 LIBRARY ieee;
   USE ieee.std_logic_1164.ALL;
 
---! @brief Constants and components of the GCSG project
+--! @brief Constants, types and components of the GCSG project
 PACKAGE gcsg_pkg IS
 
   ------------------------------------------------------------------------
   -- Constants
   ------------------------------------------------------------------------
   CONSTANT deb_cycles_c : positive := 125_000; --! debounce time, 1 ms
+  CONSTANT us_div_c : positive := 125; --! clock periods per microsecond
+  CONSTANT bcd_digit_count_c : positive := 7; --! BCD digits of the period
+  CONSTANT bcd_digit_width_c : positive := 4; --! bits of one BCD digit
+  CONSTANT bcd_digit_max_c : natural := 9; --! highest value of a BCD digit
+  --! bits of the period: 7 digits of 4 bits are 28 bits
+  CONSTANT per_width_c : positive := bcd_digit_count_c * bcd_digit_width_c;
+
+  ------------------------------------------------------------------------
+  -- Types
+  ------------------------------------------------------------------------
+  --! @brief Period in microseconds as BCD, digit 0 in bits 3 to 0
+  SUBTYPE period_t IS std_logic_vector(per_width_c - 1 DOWNTO 0);
+
+  -- this constant needs period_t, so it stands below the type
+  CONSTANT timeout_bcd_c : period_t := x"4000000"; --! 4 s in BCD
 
   ------------------------------------------------------------------------
   -- Components
@@ -36,5 +51,20 @@ PACKAGE gcsg_pkg IS
       pass_o : OUT std_logic --! high for one clock period per interruption
     );
   END COMPONENT sens_in_e;
+
+  COMPONENT per_meas_e IS
+    GENERIC(
+      us_div_g : positive := us_div_c; --! clock periods per microsecond
+      timeout_bcd_g : period_t := timeout_bcd_c --! maximum period, BCD
+    );
+    PORT(
+      clk_i : IN std_logic; --! 125 MHz clock
+      rst_i : IN std_logic; --! asynchronous reset, high active
+      pass_i : IN std_logic; --! one pulse per passage, from sens_in
+      period_o : OUT period_t; --! last period in microseconds, BCD
+      per_valid_o : OUT std_logic; --! one pulse: period_o is new
+      timeout_o : OUT std_logic --! one pulse: no period within the limit
+    );
+  END COMPONENT per_meas_e;
 
 END PACKAGE gcsg_pkg;

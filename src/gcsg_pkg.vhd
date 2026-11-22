@@ -19,6 +19,10 @@ PACKAGE gcsg_pkg IS
   CONSTANT bcd_digit_max_c : natural := 9; --! highest value of a BCD digit
   --! bits of the period: 7 digits of 4 bits are 28 bits
   CONSTANT per_width_c : positive := bcd_digit_count_c * bcd_digit_width_c;
+  --! clock periods between two baud ticks: 125 MHz / (16 * 9600), rounded
+  CONSTANT baud_div_9600_c : positive := 814;
+  --! clock periods between two baud ticks: 125 MHz / (16 * 19200), rounded
+  CONSTANT baud_div_19200_c : positive := 407;
 
   ------------------------------------------------------------------------
   -- Types
@@ -66,5 +70,14 @@ PACKAGE gcsg_pkg IS
       timeout_o : OUT std_logic --! one pulse: no period within the limit
     );
   END COMPONENT per_meas_e;
+
+  COMPONENT baud_gen_e IS
+    PORT(
+      clk_i : IN std_logic; --! 125 MHz clock
+      rst_i : IN std_logic; --! asynchronous reset, high active
+      baud_select_i : IN std_logic; --! '0' = 9600 baud, '1' = 19200 baud
+      baud_tick_o : OUT std_logic --! one clock period high, 16 per bit
+    );
+  END COMPONENT baud_gen_e;
 
 END PACKAGE gcsg_pkg;

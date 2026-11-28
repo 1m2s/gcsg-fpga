@@ -23,12 +23,17 @@ PACKAGE gcsg_pkg IS
   CONSTANT baud_div_9600_c : positive := 814;
   --! clock periods between two baud ticks: 125 MHz / (16 * 19200), rounded
   CONSTANT baud_div_19200_c : positive := 407;
+  --! baud ticks of one bit, the two dividers above are made for 16
+  CONSTANT baud_ticks_per_bit_c : positive := 16;
+  CONSTANT uart_data_bits_c : positive := 8; --! data bits of one frame
 
   ------------------------------------------------------------------------
   -- Types
   ------------------------------------------------------------------------
   --! @brief Period in microseconds as BCD, digit 0 in bits 3 to 0
   SUBTYPE period_t IS std_logic_vector(per_width_c - 1 DOWNTO 0);
+  --! @brief One byte of the UART, bit 0 is sent first
+  SUBTYPE uart_byte_t IS std_logic_vector(uart_data_bits_c - 1 DOWNTO 0);
 
   -- this constant needs period_t, so it stands below the type
   CONSTANT timeout_bcd_c : period_t := x"4000000"; --! 4 s in BCD
@@ -79,5 +84,17 @@ PACKAGE gcsg_pkg IS
       baud_tick_o : OUT std_logic --! one clock period high, 16 per bit
     );
   END COMPONENT baud_gen_e;
+
+  COMPONENT uart_tx_e IS
+    PORT(
+      clk_i : IN std_logic; --! 125 MHz clock
+      rst_i : IN std_logic; --! asynchronous reset, high active
+      baud_tick_i : IN std_logic; --! one clock period high, 16 per bit
+      tx_data_i : IN uart_byte_t; --! byte to send
+      tx_start_i : IN std_logic; --! one pulse: send tx_data_i
+      tx_line_o : OUT std_logic; --! serial line, '1' when idle
+      tx_done_o : OUT std_logic --! one pulse: the byte is sent
+    );
+  END COMPONENT uart_tx_e;
 
 END PACKAGE gcsg_pkg;

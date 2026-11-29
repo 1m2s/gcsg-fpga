@@ -25,6 +25,8 @@ PACKAGE gcsg_pkg IS
   CONSTANT baud_div_19200_c : positive := 407;
   --! baud ticks of one bit, the two dividers above are made for 16
   CONSTANT baud_ticks_per_bit_c : positive := 16;
+    --! baud ticks to the middle of a bit, half of baud_ticks_per_bit_c
+  CONSTANT baud_ticks_half_bit_c : positive := 8;
   CONSTANT uart_data_bits_c : positive := 8; --! data bits of one frame
 
   ------------------------------------------------------------------------
@@ -97,4 +99,14 @@ PACKAGE gcsg_pkg IS
     );
   END COMPONENT uart_tx_e;
 
+  COMPONENT uart_rx_e IS
+    PORT(
+      clk_i : IN std_logic; --! 125 MHz clock
+      rst_i : IN std_logic; --! asynchronous reset, high active
+      baud_tick_i : IN std_logic; --! one clock period high, 16 per bit
+      rx_line_i : IN std_logic; --! serial line from the PC, asynchronous
+      rx_data_o : OUT uart_byte_t; --! received byte
+      rx_valid_o : OUT std_logic --! one pulse: rx_data_o is new
+    );
+  END COMPONENT uart_rx_e;
 END PACKAGE gcsg_pkg;

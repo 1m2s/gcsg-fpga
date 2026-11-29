@@ -9,7 +9,7 @@ ARCHITECTURE uart_rx_a OF uart_rx_e IS
   --! @brief States of the FSM, the first one is the reset state
   TYPE uart_rx_state_t IS (
     idle_st, --! no frame runs, waits for a falling edge of the line
-    start_st, --! waits for the middle of the start bit
+    start_st, --! falling edge was seen. FSM waits for the middle of start bit
     data_st, --! reads the 8 data bits, each in its middle
     stop_st, --! waits for the middle of the stop bit
     valid_st --! the stop bit was '1', the pulse is given
@@ -19,17 +19,17 @@ ARCHITECTURE uart_rx_a OF uart_rx_e IS
   SIGNAL sync_ff_2_s : std_logic; --! second flip-flop, the line to read
   SIGNAL line_prev_s : std_logic; --! sync_ff_2_s one clock period earlier
   SIGNAL falling_edge_s : std_logic; --! '1': the line went from '1' to '0'
-  SIGNAL state_s : uart_rx_state_t; --! state of the FSM
+  SIGNAL state_s : uart_rx_state_t; --! state of the FSM, 3FF (5states=>3bits)
   SIGNAL nextstate_s : uart_rx_state_t; --! state after the next rising edge
   SIGNAL counters_hold_s : std_logic; --! '1' holds both counters
   SIGNAL byte_shift_s : std_logic; --! '1' lets the register take a bit
   SIGNAL byte_valid_s : std_logic; --! '1' in valid_st
-  --! baud ticks counted in the running bit, it waits at the half
+  --! baud ticks counted in the running bit, it waits at the half, 4FF(0to15)
   SIGNAL baud_tick_count_s : integer RANGE 0 TO baud_ticks_per_bit_c - 1;
   SIGNAL bit_time_over_s : std_logic; --! '1' in the middle of a bit
-  --! number of the data bit that is read next
+  --! number of the data bit that is read next 3FF(0to7) 
   SIGNAL data_bit_count_s : integer RANGE 0 TO uart_data_bits_c - 1;
-  SIGNAL shift_register_s : uart_byte_t; --! the byte, bit 0 came first
+  SIGNAL shift_register_s : uart_byte_t; --! the byte, bit 0 came first 8FF
   SIGNAL rx_valid_s : std_logic; --! the pulse, from a flip-flop
 
 BEGIN
@@ -47,13 +47,15 @@ BEGIN
       sync_ff_2_s <= '1';
       line_prev_s <= '1';
     ELSIF (clk_i'event AND clk_i = '1') THEN
-      sync_ff_1_s <= rx_line_i;
-      sync_ff_2_s <= sync_ff_1_s;
-      line_prev_s <= sync_ff_2_s;
+      sync_ff_1_s <= rx_line_i; --FF1 takes the pin
+      sync_ff_2_s <= sync_ff_1_s; --FF2 takes the old value of the first
+      line_prev_s <= sync_ff_2_s; --FF3 takes the old value of the second
     END IF;
   END PROCESS sync_p;
 
   -- the line is '0' now and was '1' one clock period earlier
+  -- the statment is concurrent and stands outside the process and 
+  -- is always active
   falling_edge_s <= '1' WHEN (sync_ff_2_s = '0' AND
     line_prev_s = '1') ELSE '0';
 
@@ -74,7 +76,7 @@ BEGIN
           nextstate_s <= start_st;
         END IF;
       WHEN start_st =>
-        IF (bit_time_over_s = '1') THEN
+        IF (bit_time_over_s = '1') THEN --when we are at the middle
           IF (sync_ff_2_s = '0') THEN
             nextstate_s <= data_st;
           ELSE
@@ -85,7 +87,7 @@ BEGIN
       WHEN data_st =>
         -- the last data bit is read, the stop bit follows
         IF (bit_time_over_s = '1' AND
-            data_bit_count_s = uart_data_bits_c - 1) THEN
+            data_bit_count_s = uart_data_bits_c - 1) THEN -- =7
           nextstate_s <= stop_st;
         END IF;
       WHEN stop_st =>
@@ -111,7 +113,7 @@ BEGIN
   state_p : PROCESS(clk_i, rst_i)
   BEGIN
     IF (rst_i = '1') THEN
-      state_s <= idle_st;
+      state_s <= idle_st; -- after the reset the block waits for a falling edge
     ELSIF (clk_i'event AND clk_i = '1') THEN
       state_s <= nextstate_s;
     END IF;
@@ -120,10 +122,11 @@ BEGIN
   ------------------------------------------------------------------------
   -- FSM block 3: output logic
   ------------------------------------------------------------------------
-
+  -- turns the state into 3 control signals
   --! @brief Outputs of the FSM, they depend on the state only (Moore)
   output_p : PROCESS(state_s)
   BEGIN
+    -- every signal has a value in every state so no latch
     -- defaults: the counters run, the register holds, no pulse
     counters_hold_s <= '0';
     byte_shift_s <= '0';

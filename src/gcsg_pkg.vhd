@@ -28,6 +28,14 @@ PACKAGE gcsg_pkg IS
     --! baud ticks to the middle of a bit, half of baud_ticks_per_bit_c
   CONSTANT baud_ticks_half_bit_c : positive := 8;
   CONSTANT uart_data_bits_c : positive := 8; --! data bits of one frame
+  CONSTANT reg_width_c : positive := 8; --! bits of one register
+  CONSTANT reg_addr_width_c : positive := 8; --! bits of a register address
+  CONSTANT ctrl_bit_count_c : positive := 4; --! bits of CTRL that are stored
+  -- the next four constants are bit numbers in CTRL
+  CONSTANT ctrl_stream_bit_c : natural := 0; --! '1' = sine values to the PC
+  CONSTANT ctrl_baud_bit_c : natural := 1; --! '0' = 9600, '1' = 19200 baud
+  CONSTANT ctrl_frequency_bit_c : natural := 2; --! '0' = 1 kHz, '1' = 2 kHz
+  CONSTANT ctrl_amplitude_bit_c : natural := 3; --! '0' = full, '1' = half
 
   ------------------------------------------------------------------------
   -- Types
@@ -36,9 +44,19 @@ PACKAGE gcsg_pkg IS
   SUBTYPE period_t IS std_logic_vector(per_width_c - 1 DOWNTO 0);
   --! @brief One byte of the UART, bit 0 is sent first
   SUBTYPE uart_byte_t IS std_logic_vector(uart_data_bits_c - 1 DOWNTO 0);
+  --! @brief Content of one register
+  SUBTYPE reg_data_t IS std_logic_vector(reg_width_c - 1 DOWNTO 0);
+  --! @brief Address of one register
+  SUBTYPE reg_addr_t IS std_logic_vector(reg_addr_width_c - 1 DOWNTO 0);
+  --! @brief The stored bits of CTRL, bit 0 is STREAM
+  SUBTYPE ctrl_bits_t IS std_logic_vector(ctrl_bit_count_c - 1 DOWNTO 0);
 
   -- this constant needs period_t, so it stands below the type
   CONSTANT timeout_bcd_c : period_t := x"4000000"; --! 4 s in BCD
+  -- these constants need reg_addr_t and reg_data_t
+  CONSTANT reg_addr_id_c : reg_addr_t := x"00"; --! address of ID
+  CONSTANT reg_addr_ctrl_c : reg_addr_t := x"01"; --! address of CTRL
+  CONSTANT reg_id_value_c : reg_data_t := x"47"; --! content of ID, character G
 
   ------------------------------------------------------------------------
   -- Components
@@ -110,7 +128,6 @@ PACKAGE gcsg_pkg IS
     );
   END COMPONENT uart_rx_e;
 
-
   COMPONENT uart_top_e IS
     PORT(
       clk_i : IN std_logic; --! 125 MHz clock
@@ -126,4 +143,22 @@ PACKAGE gcsg_pkg IS
       baud_tick_o : OUT std_logic --! baud tick, test output for the scope
     );
   END COMPONENT uart_top_e;
+
+  COMPONENT reg_file_e IS
+    PORT(
+      clk_i : IN std_logic; --! 125 MHz clock
+      rst_i : IN std_logic; --! asynchronous reset, high active
+      addr_i : IN reg_addr_t; --! address of the register
+      write_data_i : IN reg_data_t; --! value to write
+      write_enable_i : IN std_logic; --! one pulse: write write_data_i
+      read_data_o : OUT reg_data_t; --! content of the register at addr_i
+      addr_ok_o : OUT std_logic; --! '1': a register is at addr_i
+      writable_o : OUT std_logic; --! '1': the register at addr_i can be written
+      stream_enable_o : OUT std_logic; --! '1' = send the sine values to the PC
+      baud_select_o : OUT std_logic; --! '0' = 9600 baud, '1' = 19200 baud
+      frequency_select_o : OUT std_logic; --! '0' = 1 kHz, '1' = 2 kHz
+      amplitude_select_o : OUT std_logic --! '0' = full, '1' = half
+    );
+  END COMPONENT reg_file_e;
+
 END PACKAGE gcsg_pkg;

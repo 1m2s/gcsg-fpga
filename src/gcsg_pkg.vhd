@@ -45,6 +45,13 @@ PACKAGE gcsg_pkg IS
   CONSTANT command_length_max_c : positive := command_length_write_c;
   CONSTANT command_addr_digits_c : positive := 2; --! digits of the address
   CONSTANT error_code_width_c : positive := 3; --! bits of an error code
+  CONSTANT reply_digit_count_c : positive := 4; --! digits of the reply W or R
+  CONSTANT error_digit_count_c : positive := 1; --! digits of the reply E
+  --! characters of a message that are no digits: the letter, CR and LF
+  CONSTANT message_frame_chars_c : positive := 3;
+  --! characters of the longest message, P: 7 digits and the 3 others
+  CONSTANT message_length_max_c : positive :=
+    bcd_digit_count_c + message_frame_chars_c;
 
   ------------------------------------------------------------------------
   -- Types
@@ -83,6 +90,10 @@ PACKAGE gcsg_pkg IS
   CONSTANT char_upper_f_c : uart_byte_t := x"46"; --! F, last of A to F
   CONSTANT char_lower_a_c : uart_byte_t := x"61"; --! a, first of a to f
   CONSTANT char_lower_f_c : uart_byte_t := x"66"; --! f, last of a to f
+    -- first character of a message to the PC, W and R stand above
+  CONSTANT char_upper_p_c : uart_byte_t := x"50"; --! P, a period
+  CONSTANT char_upper_t_c : uart_byte_t := x"54"; --! T, a timeout
+  CONSTANT char_upper_e_c : uart_byte_t := x"45"; --! E, a rejected command
   -- error codes, they need error_code_t, the code 5 is not used
   CONSTANT error_code_none_c : error_code_t := "000"; --! no error
   CONSTANT error_code_unknown_c : error_code_t := "001"; --! E1, not W or R
@@ -215,4 +226,23 @@ PACKAGE gcsg_pkg IS
     );
   END COMPONENT cmd_dec_e;
 
+  COMPONENT tx_seq_e IS
+    PORT(
+      clk_i : IN std_logic; --! 125 MHz clock
+      rst_i : IN std_logic; --! asynchronous reset, high active
+      period_i : IN period_t; --! last period in microseconds, BCD
+      per_valid_i : IN std_logic; --! one pulse: period_i is new
+      timeout_i : IN std_logic; --! one pulse: no period within the limit
+      reply_request_i : IN std_logic; --! '1' until reply_ack_o: a reply waits
+      reply_write_i : IN std_logic; --! '1' = reply to a write, '0' = to a read
+      reply_addr_i : IN reg_addr_t; --! address for the reply
+      reply_data_i : IN reg_data_t; --! value for the reply
+      reply_error_i : IN error_code_t; --! error code, 0 = no error
+      tx_done_i : IN std_logic; --! one pulse: the byte is sent, from uart_top
+      reply_ack_o : OUT std_logic; --! one pulse: the reply is sent
+      tx_data_o : OUT uart_byte_t; --! byte to send, to uart_top
+      tx_start_o : OUT std_logic --! one pulse: send tx_data_o
+    );
+  END COMPONENT tx_seq_e;
+  
 END PACKAGE gcsg_pkg;

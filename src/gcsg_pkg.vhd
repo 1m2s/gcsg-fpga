@@ -52,6 +52,12 @@ PACKAGE gcsg_pkg IS
   --! characters of the longest message, P: 7 digits and the 3 others
   CONSTANT message_length_max_c : positive :=
     bcd_digit_count_c + message_frame_chars_c;
+  CONSTANT sine_width_c : positive := 8; --! bits of one sine value
+  CONSTANT sine_samples_c : positive := 32; --! samples in one sine period
+  --! clock periods per sample at 1 kHz: 125 MHz / (32 * 1 kHz), rounded
+  CONSTANT sample_div_1khz_c : positive := 3906;
+  --! clock periods per sample at 2 kHz: 125 MHz / (32 * 2 kHz), rounded
+  CONSTANT sample_div_2khz_c : positive := 1953;
 
   ------------------------------------------------------------------------
   -- Types
@@ -70,6 +76,10 @@ PACKAGE gcsg_pkg IS
   SUBTYPE hex_digit_t IS std_logic_vector(hex_digit_width_c - 1 DOWNTO 0);
   --! @brief Error code of a command, the digit in the reply E, 0 is no error
   SUBTYPE error_code_t IS std_logic_vector(error_code_width_c - 1 DOWNTO 0);
+  --! @brief One sine value, unsigned, 0 to 255
+  SUBTYPE sine_value_t IS std_logic_vector(sine_width_c - 1 DOWNTO 0);
+  --! @brief The sine values of one period, sample 0 first
+  TYPE sine_table_t IS ARRAY (0 TO sine_samples_c - 1) OF sine_value_t;
 
   -- this constant needs period_t, so it stands below the type
   CONSTANT timeout_bcd_c : period_t := x"4000000"; --! 4 s in BCD
@@ -101,6 +111,14 @@ PACKAGE gcsg_pkg IS
   CONSTANT error_code_too_long_c : error_code_t := "011"; --! E3, too long
   CONSTANT error_code_address_c : error_code_t := "100"; --! E4, no register
   CONSTANT error_code_read_only_c : error_code_t := "110"; --! E6, read only
+  -- the sine table needs sine_table_t
+  --! value of sample k: round(128 + 127 * sin(2 * pi * k / 32))
+  CONSTANT sine_table_c : sine_table_t := (
+    x"80", x"99", x"B1", x"C7", x"DA", x"EA", x"F5", x"FD", -- samples 0 to 7
+    x"FF", x"FD", x"F5", x"EA", x"DA", x"C7", x"B1", x"99", -- 8 to 15
+    x"80", x"67", x"4F", x"39", x"26", x"16", x"0B", x"03", -- 16 to 23
+    x"01", x"03", x"0B", x"16", x"26", x"39", x"4F", x"67" -- 24 to 31
+  );
 
   ------------------------------------------------------------------------
   -- Components
@@ -244,5 +262,15 @@ PACKAGE gcsg_pkg IS
       tx_start_o : OUT std_logic --! one pulse: send tx_data_o
     );
   END COMPONENT tx_seq_e;
+
+  COMPONENT sine_gen_e IS
+    PORT(
+      clk_i : IN std_logic; --! 125 MHz clock
+      rst_i : IN std_logic; --! asynchronous reset, high active
+      frequency_select_i : IN std_logic; --! '0' = 1 kHz, '1' = 2 kHz
+      amplitude_select_i : IN std_logic; --! '0' = full, '1' = half
+      sine_value_o : OUT sine_value_t --! sine value of the sample now
+    );
+  END COMPONENT sine_gen_e;
   
 END PACKAGE gcsg_pkg;

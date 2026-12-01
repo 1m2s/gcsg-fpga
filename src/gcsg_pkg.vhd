@@ -36,6 +36,15 @@ PACKAGE gcsg_pkg IS
   CONSTANT ctrl_baud_bit_c : natural := 1; --! '0' = 9600, '1' = 19200 baud
   CONSTANT ctrl_frequency_bit_c : natural := 2; --! '0' = 1 kHz, '1' = 2 kHz
   CONSTANT ctrl_amplitude_bit_c : natural := 3; --! '0' = full, '1' = half
+  CONSTANT hex_digit_width_c : positive := 4; --! bits of one hexadecimal digit
+  --! added to the low bits of A to F: A has the low bits 1 and the value 10
+  CONSTANT hex_letter_offset_c : positive := 9;
+  CONSTANT command_length_read_c : positive := 3; --! R and 2 address digits
+  CONSTANT command_length_write_c : positive := 5; --! W and 4 digits
+  --! most characters before CR, a command with more gets the error E3
+  CONSTANT command_length_max_c : positive := command_length_write_c;
+  CONSTANT command_addr_digits_c : positive := 2; --! digits of the address
+  CONSTANT error_code_width_c : positive := 3; --! bits of an error code
 
   ------------------------------------------------------------------------
   -- Types
@@ -50,6 +59,10 @@ PACKAGE gcsg_pkg IS
   SUBTYPE reg_addr_t IS std_logic_vector(reg_addr_width_c - 1 DOWNTO 0);
   --! @brief The stored bits of CTRL, bit 0 is STREAM
   SUBTYPE ctrl_bits_t IS std_logic_vector(ctrl_bit_count_c - 1 DOWNTO 0);
+  --! @brief Value of one hexadecimal digit, 0 to 15
+  SUBTYPE hex_digit_t IS std_logic_vector(hex_digit_width_c - 1 DOWNTO 0);
+  --! @brief Error code of a command, the digit in the reply E, 0 is no error
+  SUBTYPE error_code_t IS std_logic_vector(error_code_width_c - 1 DOWNTO 0);
 
   -- this constant needs period_t, so it stands below the type
   CONSTANT timeout_bcd_c : period_t := x"4000000"; --! 4 s in BCD
@@ -57,6 +70,26 @@ PACKAGE gcsg_pkg IS
   CONSTANT reg_addr_id_c : reg_addr_t := x"00"; --! address of ID
   CONSTANT reg_addr_ctrl_c : reg_addr_t := x"01"; --! address of CTRL
   CONSTANT reg_id_value_c : reg_data_t := x"47"; --! content of ID, character G
+  -- ASCII codes of the characters of a command, they need uart_byte_t
+  CONSTANT char_cr_c : uart_byte_t := x"0D"; --! CR, ends a command
+  CONSTANT char_lf_c : uart_byte_t := x"0A"; --! LF, ignored
+  CONSTANT char_upper_w_c : uart_byte_t := x"57"; --! W, write
+  CONSTANT char_lower_w_c : uart_byte_t := x"77"; --! w
+  CONSTANT char_upper_r_c : uart_byte_t := x"52"; --! R, read
+  CONSTANT char_lower_r_c : uart_byte_t := x"72"; --! r
+  CONSTANT char_0_c : uart_byte_t := x"30"; --! 0, first of the digits 0 to 9
+  CONSTANT char_9_c : uart_byte_t := x"39"; --! 9, last of the digits 0 to 9
+  CONSTANT char_upper_a_c : uart_byte_t := x"41"; --! A, first of A to F
+  CONSTANT char_upper_f_c : uart_byte_t := x"46"; --! F, last of A to F
+  CONSTANT char_lower_a_c : uart_byte_t := x"61"; --! a, first of a to f
+  CONSTANT char_lower_f_c : uart_byte_t := x"66"; --! f, last of a to f
+  -- error codes, they need error_code_t, the code 5 is not used
+  CONSTANT error_code_none_c : error_code_t := "000"; --! no error
+  CONSTANT error_code_unknown_c : error_code_t := "001"; --! E1, not W or R
+  CONSTANT error_code_syntax_c : error_code_t := "010"; --! E2, length or digit
+  CONSTANT error_code_too_long_c : error_code_t := "011"; --! E3, too long
+  CONSTANT error_code_address_c : error_code_t := "100"; --! E4, no register
+  CONSTANT error_code_read_only_c : error_code_t := "110"; --! E6, read only
 
   ------------------------------------------------------------------------
   -- Components
@@ -160,5 +193,26 @@ PACKAGE gcsg_pkg IS
       amplitude_select_o : OUT std_logic --! '0' = full, '1' = half
     );
   END COMPONENT reg_file_e;
+
+  COMPONENT cmd_dec_e IS
+    PORT(
+      clk_i : IN std_logic; --! 125 MHz clock
+      rst_i : IN std_logic; --! asynchronous reset, high active
+      rx_data_i : IN uart_byte_t; --! received character, from uart_top
+      rx_valid_i : IN std_logic; --! one pulse: rx_data_i is new
+      reg_read_data_i : IN reg_data_t; --! content of the register at reg_addr_o
+      reg_addr_ok_i : IN std_logic; --! '1': a register is at reg_addr_o
+      reg_writable_i : IN std_logic; --! '1': that register can be written
+      reply_ack_i : IN std_logic; --! one pulse: tx_seq has taken the reply
+      reg_addr_o : OUT reg_addr_t; --! address of the register, to reg_file
+      reg_write_data_o : OUT reg_data_t; --! value to write
+      reg_write_enable_o : OUT std_logic; --! one pulse: write reg_write_data_o
+      reply_request_o : OUT std_logic; --! '1' until reply_ack_i: a reply waits
+      reply_write_o : OUT std_logic; --! '1' = reply to a write, '0' = to a read
+      reply_addr_o : OUT reg_addr_t; --! address for the reply
+      reply_data_o : OUT reg_data_t; --! value for the reply
+      reply_error_o : OUT error_code_t --! error code, 0 = no error
+    );
+  END COMPONENT cmd_dec_e;
 
 END PACKAGE gcsg_pkg;

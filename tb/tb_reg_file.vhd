@@ -106,6 +106,7 @@ BEGIN
       --stores the bits of now for the next comparison 
       -- the line is outside the inner if so it runs every rising edge
       settings_prev_s <= settings_s; 
+      END IF;
   END PROCESS count_p;
 
   --! @brief Writes the registers and checks the seven outputs

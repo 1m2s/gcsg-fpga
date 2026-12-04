@@ -26,6 +26,7 @@ ARCHITECTURE tb_vga_sync_a OF tb_vga_sync_e IS
   CONSTANT hsync_last_tb_c : positive := 751; --! last pixel of HSYNC
   CONSTANT vsync_first_tb_c : positive := 490; --! first line of VSYNC
   CONSTANT vsync_last_tb_c : positive := 491; --! last line of VSYNC
+  --
   --! clock periods of one line, 4000
   CONSTANT line_time_tb_c : positive := pixel_div_tb_c * line_pixels_tb_c;
   --! pixel of the reset in T9, inside the HSYNC pulse
@@ -38,6 +39,7 @@ ARCHITECTURE tb_vga_sync_a OF tb_vga_sync_e IS
   SIGNAL blank_s : std_logic; --! wire for black_o
   SIGNAL line_number_s : vga_line_count_t; --! wire for line_count_o
   SIGNAL pixel_number_s : vga_pixel_count_t; --! wire for pixel_count_o
+  --
   --! clock periods with HSYNC low since 0 ns
   SIGNAL hsync_low_count_s : natural := 0;
   --! clock periods with VSYNC low since 0 ns
@@ -94,7 +96,7 @@ BEGIN
     VARIABLE pass_v : integer := 0; --! passed checks
     VARIABLE fail_v : integer := 0; --! failed checks
 
-    --! @brief One check: assertion plus counter
+    --! One check: assertion plus counter
     PROCEDURE check (ok_i : IN boolean; msg_i : IN string) IS
     BEGIN
       ASSERT ok_i REPORT msg_i SEVERITY error;

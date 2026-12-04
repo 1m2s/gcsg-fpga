@@ -4,16 +4,39 @@
 --------------------------------------------------------------------------
 
 --! @brief Moore FSM that controls two counters, a shift register and the line
+--!
+--! @dot
+--! digraph uart_tx_fsm {
+--!   rankdir=LR;
+--!   node [shape=circle, fontname="Helvetica", fontsize=10];
+--!   edge [fontname="Helvetica", fontsize=9];
+--!   rst [shape=point, style=invis];
+--!   idle_st [shape=doublecircle,
+--!            label="idle_st\ncounters_clear_s = '1'\nbyte_load_s = '1'"];
+--!   start_st [label="start_st\nline_start_s = '1'"];
+--!   data_st [label="data_st\nbyte_shift_s = '1'\nline_data_s = '1'"];
+--!   stop_st [label="stop_st"];
+--!   done_st [label="done_st\ncounters_clear_s = '1'\ntx_done_s = '1'"];
+--!   rst -> idle_st [label="rst_i"];
+--!   idle_st -> start_st [label="tx_start_i = '1'"];
+--!   start_st -> data_st [label="bit_time_over_s = '1'"];
+--!   data_st -> stop_st
+--!     [label="bit_time_over_s = '1' and\n" +
+--!            "data_bit_count_s = uart_data_bits_c - 1"];
+--!   stop_st -> done_st [label="bit_time_over_s = '1'"];
+--!   done_st -> idle_st [label="always"];
+--! }
+--! @enddot
 ARCHITECTURE uart_tx_a OF uart_tx_e IS
 
   --the type stands here as this is the only arch that uses it
   --! @brief States of the FSM, the first one is the reset state
   TYPE uart_tx_state_t IS (
-    idle_st, --! no frame runs, the line is '1'
-    start_st, --! the start bit is sent
-    data_st, --! the 8 data bits are sent
-    stop_st, --! the stop bit is sent
-    done_st --! the byte is sent, the pulse is given
+    idle_st, -- no frame runs, the line is '1'
+    start_st, -- the start bit is sent
+    data_st, -- the 8 data bits are sent
+    stop_st, -- the stop bit is sent
+    done_st -- the byte is sent, the pulse is given
   );
   -- NOTE(me):
   --idle last: until a start, its the reset state

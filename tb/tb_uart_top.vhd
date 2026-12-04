@@ -17,6 +17,7 @@ ARCHITECTURE tb_uart_top_a OF tb_uart_top_e IS
 
   CONSTANT clk_period_c : time := 8 ns; --! 125 MHz
   CONSTANT settle_c : time := 1 ns; --! wait before a check
+  --
   --! expected clock periods between two baud ticks at 9600 baud
   CONSTANT baud_div_9600_tb_c : positive := 814;
   --! expected clock periods between two baud ticks at 19200 baud
@@ -30,9 +31,11 @@ ARCHITECTURE tb_uart_top_a OF tb_uart_top_e IS
   SIGNAL clk_s : std_logic := '0'; --! clock
   SIGNAL rst_s : std_logic := '1'; --! reset
   SIGNAL rate_select_s : std_logic := '0'; --! wire for baud_select_i
+  --
   --! wire for tx_data_i
   SIGNAL data_byte_s : uart_byte_t := (OTHERS => '0');
   SIGNAL start_pulse_s : std_logic := '0'; --! wire for tx_start_i
+  --
   --! the line: tx_line_o of the dut goes back into its rx_line_i
   SIGNAL serial_line_s : std_logic;
   SIGNAL received_byte_s : uart_byte_t; --! wire for rx_data_o
@@ -102,7 +105,7 @@ BEGIN
     VARIABLE pass_v : integer := 0; --! passed checks
     VARIABLE fail_v : integer := 0; --! failed checks
 
-    --! @brief One check: assertion plus counter
+    --! One check: assertion plus counter
     PROCEDURE check (ok_i : IN boolean; msg_i : IN string) IS
     BEGIN
       ASSERT ok_i REPORT msg_i SEVERITY error;

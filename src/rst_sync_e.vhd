@@ -1,4 +1,4 @@
---! @file  rst _sync_e.vhd 
+--! @file rst_sync_e.vhd
 --! @brief  Reset synchronizer, entity
 --! @author  M.Sellami
 --------------------------------------------------------------------------

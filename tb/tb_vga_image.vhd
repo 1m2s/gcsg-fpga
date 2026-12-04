@@ -48,6 +48,7 @@ ARCHITECTURE tb_vga_image_a OF tb_vga_image_e IS
 
   SIGNAL clk_s : std_logic := '0'; --! clock
   SIGNAL rst_s : std_logic := '1'; --! reset
+  --
   --! wire for line_count_i, it starts on the axis
   SIGNAL line_number_s : vga_line_count_t := axis_line_tb_c;
   SIGNAL pixel_number_s : vga_pixel_count_t := 0; --! wire for pixel_count_i
@@ -57,6 +58,7 @@ ARCHITECTURE tb_vga_image_a OF tb_vga_image_e IS
   SIGNAL red_value_s : vga_red_t; --! wire for red_o
   SIGNAL green_value_s : vga_green_t; --! wire for green_o
   SIGNAL blue_value_s : vga_blue_t; --! wire for blue_o
+  --
   --! the colour as it was read at the rising edge before, it starts with
   --! the reset value, black
   SIGNAL red_prev_s : vga_red_t := (OTHERS => '0');
@@ -121,7 +123,7 @@ BEGIN
     VARIABLE fail_v : integer := 0; --! failed checks
     VARIABLE line_v : natural; --! expected line of the curve
 
-    --! @brief One check: assertion plus counter
+    --! One check: assertion plus counter
     PROCEDURE check (ok_i : IN boolean; msg_i : IN string) IS
     BEGIN
       ASSERT ok_i REPORT msg_i SEVERITY error;

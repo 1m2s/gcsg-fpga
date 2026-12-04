@@ -51,7 +51,7 @@ BEGIN
     VARIABLE pass_v : integer := 0; --! passed checks
     VARIABLE fail_v : integer := 0; --! failed checks
 
-    --! @brief One check: assertion plus counter
+    --! One check: assertion plus counter
     PROCEDURE check (ok_i : IN boolean; msg_i : IN string) IS
     BEGIN
       ASSERT ok_i REPORT msg_i SEVERITY error;

@@ -21,6 +21,7 @@ ARCHITECTURE tb_gcsg_top_a OF tb_gcsg_top_e IS
   CONSTANT deb_tb_c : positive := 10; --! small debounce time for the test
   CONSTANT us_div_tb_c : positive := 5; --! small divider for the test
   CONSTANT timeout_tb_c : period_t := x"0000100"; --! small limit, 100 us
+  --
   --! expected clock periods of one bit at 9600 baud: 16 baud ticks of 814
   CONSTANT bit_time_9600_tb_c : positive := 13024;
   --! expected clock periods of one bit at 19200 baud: 16 baud ticks of 407
@@ -43,12 +44,14 @@ ARCHITECTURE tb_gcsg_top_a OF tb_gcsg_top_e IS
   SIGNAL red_value_s : vga_red_t; --! wire for red_o
   SIGNAL green_value_s : vga_green_t; --! wire for green_o
   SIGNAL blue_value_s : vga_blue_t; --! wire for blue_o
+  --
   --! clock periods with the line to the PC at '0' since 0 ns
   SIGNAL line_low_count_s : natural := 0;
   --! sine_value_o as it was read at the rising edge before, it starts
   --! with the reset value
   SIGNAL value_prev_s : sine_value_t := x"80";
   SIGNAL change_count_s : natural := 0; --! changes of sine_value_o since 0 ns
+  --
   --! clock periods with HSYNC low since 0 ns
   SIGNAL hsync_low_count_s : natural := 0;
   --! clock periods with VSYNC low since 0 ns
@@ -130,7 +133,7 @@ BEGIN
     VARIABLE pass_v : integer := 0; --! passed checks
     VARIABLE fail_v : integer := 0; --! failed checks
 
-    --! @brief One check: assertion plus counter
+    --! One check: assertion plus counter
     PROCEDURE check (ok_i : IN boolean; msg_i : IN string) IS
     BEGIN
       ASSERT ok_i REPORT msg_i SEVERITY error;

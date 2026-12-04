@@ -17,6 +17,7 @@ ARCHITECTURE tb_uart_rx_a OF tb_uart_rx_e IS
 
   CONSTANT clk_period_c : time := 8 ns; --! 125 MHz
   CONSTANT settle_c : time := 1 ns; --! wait before a check
+  --
   --! expected clock periods of one bit at 9600 baud: 16 baud ticks of 814
   CONSTANT bit_time_9600_tb_c : positive := 13024;
   --! expected clock periods of one bit at 19200 baud: 16 baud ticks of 407
@@ -88,7 +89,7 @@ BEGIN
     VARIABLE pass_v : integer := 0; --! passed checks
     VARIABLE fail_v : integer := 0; --! failed checks
 
-    --! @brief One check: assertion plus counter
+    --! One check: assertion plus counter
     PROCEDURE check (ok_i : IN boolean; msg_i : IN string) IS
     BEGIN
       ASSERT ok_i REPORT msg_i SEVERITY error;

@@ -10,6 +10,7 @@ ARCHITECTURE sine_gen_a OF sine_gen_e IS
   --! the range comes from 1 kHz, it has the larger divider
   SIGNAL sample_div_count_s : integer RANGE 0 TO sample_div_1khz_c - 1;
   SIGNAL sample_tick_s : std_logic; --! sample tick, one clock period
+  --
   --! samples of this period before the sample now, the place in the table
   SIGNAL sample_count_s : integer RANGE 0 TO sine_samples_c - 1;
   SIGNAL sine_full_s : sine_value_t; --! table value, full amplitude

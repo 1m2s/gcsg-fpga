@@ -19,6 +19,7 @@ ARCHITECTURE tb_sine_gen_a OF tb_sine_gen_e IS
 
   CONSTANT clk_period_c : time := 8 ns; --! 125 MHz
   CONSTANT settle_c : time := 1 ns; --! wait before a check
+  --
   --! expected clock periods of one sample at 1 kHz
   CONSTANT sample_div_1khz_tb_c : positive := 3906;
   --! expected clock periods of one sample at 2 kHz
@@ -49,6 +50,7 @@ ARCHITECTURE tb_sine_gen_a OF tb_sine_gen_e IS
   SIGNAL frequency_bit_s : std_logic := '0'; --! wire for frequency_select_i
   SIGNAL amplitude_bit_s : std_logic := '0'; --! wire for amplitude_select_i
   SIGNAL sample_value_s : sine_value_t; --! wire for sine_value_o
+  --
   --! sine_value_o as it was read at the rising edge before, it starts
   --! with the reset value (sample 0, full)
   SIGNAL value_prev_s : sine_value_t := expected_sine_f(0, '0');
@@ -100,7 +102,7 @@ BEGIN
     VARIABLE pass_v : integer := 0; --! passed checks
     VARIABLE fail_v : integer := 0; --! failed checks
 
-    --! @brief One check: assertion plus counter
+    --! One check: assertion plus counter
     PROCEDURE check (ok_i : IN boolean; msg_i : IN string) IS
     BEGIN
       ASSERT ok_i REPORT msg_i SEVERITY error;

@@ -1,0 +1,37 @@
+# Doxygen settings for the GCSG VHDL design
+PROJECT_NAME         = "GCSG"
+PROJECT_BRIEF        = "Gravity Calculator and Sine Generator"
+OUTPUT_DIRECTORY     = docs/doxygen
+INPUT                  = docs/mainpage.md src tb
+FILE_PATTERNS          = *.vhd *.md
+RECURSIVE            = NO
+
+# VHDL mode
+OPTIMIZE_OUTPUT_VHDL = YES
+INHERIT_DOCS         = NO
+HIDE_SCOPE_NAMES     = YES
+ENABLE_PREPROCESSING = NO
+EXTRACT_PACKAGE      = YES
+
+# What to show
+EXTRACT_ALL          = YES
+EXTRACT_PRIVATE      = YES
+SOURCE_BROWSER       = YES
+
+# Output: HTML and LaTeX/PDF
+GENERATE_HTML        = YES
+HTML_COLORSTYLE      = TOGGLE
+GENERATE_LATEX       = YES
+LATEX_OUTPUT         = latex
+PDF_HYPERLINKS       = YES
+
+# Print only warnings
+QUIET                = YES
+WARN_IF_UNDOCUMENTED = YES
+
+# Diagrams with Graphviz
+HAVE_DOT             = YES
+DOT_IMAGE_FORMAT     = svg
+INTERACTIVE_SVG      = YES
+
+USE_MDFILE_AS_MAINPAGE = docs/mainpage.md

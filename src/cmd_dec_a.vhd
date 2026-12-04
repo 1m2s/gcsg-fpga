@@ -4,14 +4,38 @@
 --------------------------------------------------------------------------
 
 --! @brief Moore FSM that controls the registers of a command and its checks
+--!
+--! @dot
+--! digraph cmd_dec_fsm {
+--!   rankdir=LR;
+--!   node [shape=circle, fontname="Helvetica", fontsize=10];
+--!   edge [fontname="Helvetica", fontsize=9];
+--!   rst [shape=point, style=invis];
+--!   collect_st [shape=doublecircle,
+--!               label="collect_st\nchar_take_s = '1'"];
+--!   check_st [label="check_st\nerror_store_s = '1'"];
+--!   write_st [label="write_st\nreg_write_enable_s = '1'"];
+--!   reply_st [label="reply_st\nreply_request_s = '1'\n" +
+--!                   "command_clear_s = '1'"];
+--!   rst -> collect_st [label="rst_i"];
+--!   collect_st -> check_st
+--!     [label="command_end_s = '1' and\nchar_count_s /= 0"];
+--!   check_st -> write_st
+--!     [label="check_error_s = error_code_none_c\nand command_write_s = '1'"];
+--!   check_st -> reply_st
+--!     [label="check_error_s /= error_code_none_c\nor command_write_s /= '1'"];
+--!   write_st -> reply_st [label="always"];
+--!   reply_st -> collect_st [label="reply_ack_i = '1'"];
+--! }
+--! @enddot
 ARCHITECTURE cmd_dec_a OF cmd_dec_e IS
 
   --! @brief States of the FSM, the first one is the reset state
   TYPE cmd_dec_state_t IS (
-    collect_st, --! takes the characters of a command until CR
-    check_st, --! CR came, the error code of the checks is stored
-    write_st, --! a write without error, the write pulse is given
-    reply_st --! the reply waits until tx_seq has taken it
+    collect_st, -- takes the characters of a command until CR
+    check_st, -- CR came, the error code of the checks is stored
+    write_st, -- a write without error, the write pulse is given
+    reply_st -- the reply waits until tx_seq has taken it
   );
   --the state now (2FF)
   SIGNAL state_s : cmd_dec_state_t; --! state of the FSM
@@ -34,6 +58,7 @@ ARCHITECTURE cmd_dec_a OF cmd_dec_e IS
   SIGNAL hex_digit_ok_s : std_logic; --! '1': rx_data_i is a hexadecimal digit
   --the value of that digit, 4 bits
   SIGNAL hex_digit_value_s : hex_digit_t; --! value of that digit
+  --
   --! characters of the command so far, the highest value means "too long"
   --from 0 to 6 , 6 is not accetable as max is write 5 digits (3bits)
   SIGNAL char_count_s : integer RANGE 0 TO command_length_max_c + 1;
@@ -47,6 +72,7 @@ ARCHITECTURE cmd_dec_a OF cmd_dec_e IS
   SIGNAL write_data_s : reg_data_t; --! value of a write command
   --1 means a character after the letter was not a hexadecimal digit (1bit)
   SIGNAL digit_error_s : std_logic; --! '1': a character was not a digit
+  --
   --! number of characters that the command must have
   -- 5 for a write else 3 its an integer its not a counter and has no flipflop
   SIGNAL command_length_s : integer RANGE 0 TO command_length_max_c;

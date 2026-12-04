@@ -24,6 +24,7 @@ ARCHITECTURE tb_cmd_dec_a OF tb_cmd_dec_e IS
   CONSTANT error_e3_tb_c : error_code_t := "011"; --! expected code of E3
   CONSTANT error_e4_tb_c : error_code_t := "100"; --! expected code of E4
   CONSTANT error_e6_tb_c : error_code_t := "110"; --! expected code of E6
+  --
   --! the characters next to 0 to 9, A to F and a to f, none is a digit:
   --! x"2F", x"3A", x"40", x"47", x"60", x"67"
   CONSTANT no_digits_tb_c : string := "/:@G`g";
@@ -33,11 +34,13 @@ ARCHITECTURE tb_cmd_dec_a OF tb_cmd_dec_e IS
 
   SIGNAL clk_s : std_logic := '0'; --! clock
   SIGNAL rst_s : std_logic := '1'; --! reset
+  --
   --! wire for rx_data_i
   SIGNAL char_byte_s : uart_byte_t := (OTHERS => '0');
   SIGNAL char_pulse_s : std_logic := '0'; --! wire for rx_valid_i
   SIGNAL ack_pulse_s : std_logic := '0'; --! wire for reply_ack_i
   SIGNAL address_s : reg_addr_t; --! reg_addr_o, to addr_i of reg_file
+  --
   --! reg_write_data_o, to write_data_i of reg_file
   SIGNAL write_value_s : reg_data_t;
   --! reg_write_enable_o, to write_enable_i of reg_file
@@ -53,6 +56,7 @@ ARCHITECTURE tb_cmd_dec_a OF tb_cmd_dec_e IS
   SIGNAL reply_address_s : reg_addr_t; --! wire for reply_addr_o
   SIGNAL reply_value_s : reg_data_t; --! wire for reply_data_o
   SIGNAL reply_code_s : error_code_t; --! wire for reply_error_o
+  --
   --! the four setting bits of reg_file: amplitude_select_o (bit 3),
   --! frequency_select_o, baud_select_o, stream_enable_o (bit 0)
   SIGNAL settings_s : ctrl_bits_t;
@@ -143,7 +147,7 @@ BEGIN
     VARIABLE pass_v : integer := 0; --! passed checks
     VARIABLE fail_v : integer := 0; --! failed checks
 
-    --! @brief One check: assertion plus counter
+    --! One check: assertion plus counter
     PROCEDURE check (ok_i : IN boolean; msg_i : IN string) IS
     BEGIN
       ASSERT ok_i REPORT msg_i SEVERITY error;

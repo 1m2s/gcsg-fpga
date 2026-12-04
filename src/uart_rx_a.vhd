@@ -4,15 +4,44 @@
 --------------------------------------------------------------------------
 
 --! @brief Synchronizer, Moore FSM, two counters and a shift register
+--!
+--! @dot
+--! digraph uart_rx_fsm {
+--!   rankdir=LR;
+--!   node [shape=circle, fontname="Helvetica", fontsize=10];
+--!   edge [fontname="Helvetica", fontsize=9];
+--!   rst [shape=point, style=invis];
+--!   idle_st [shape=doublecircle,
+--!            label="idle_st\ncounters_hold_s = '1'"];
+--!   start_st [label="start_st"];
+--!   data_st [label="data_st\nbyte_shift_s = '1'"];
+--!   stop_st [label="stop_st"];
+--!   valid_st [label="valid_st\ncounters_hold_s = '1'\nbyte_valid_s = '1'"];
+--!   rst -> idle_st [label="rst_i"];
+--!   idle_st -> start_st [label="falling_edge_s = '1'"];
+--!   start_st -> data_st
+--!     [label="bit_time_over_s = '1' and\nsync_ff_2_s = '0'"];
+--!   start_st -> idle_st
+--!     [label="bit_time_over_s = '1' and\nsync_ff_2_s /= '0'"];
+--!   data_st -> stop_st
+--!     [label="bit_time_over_s = '1' and\n" +
+--!            "data_bit_count_s = uart_data_bits_c - 1"];
+--!   stop_st -> valid_st
+--!     [label="bit_time_over_s = '1' and\nsync_ff_2_s = '1'"];
+--!   stop_st -> idle_st
+--!     [label="bit_time_over_s = '1' and\nsync_ff_2_s /= '1'"];
+--!   valid_st -> idle_st [label="always"];
+--! }
+--! @enddot
 ARCHITECTURE uart_rx_a OF uart_rx_e IS
 
   --! @brief States of the FSM, the first one is the reset state
   TYPE uart_rx_state_t IS (
-    idle_st, --! no frame runs, waits for a falling edge of the line
-    start_st, --! falling edge was seen. FSM waits for the middle of start bit
-    data_st, --! reads the 8 data bits, each in its middle
-    stop_st, --! waits for the middle of the stop bit
-    valid_st --! the stop bit was '1', the pulse is given
+    idle_st, -- no frame runs, waits for a falling edge of the line
+    start_st, -- falling edge was seen. FSM waits for the middle of start bit
+    data_st, -- reads the 8 data bits, each in its middle
+    stop_st, -- waits for the middle of the stop bit
+    valid_st -- the stop bit was '1', the pulse is given
   );
 
   SIGNAL sync_ff_1_s : std_logic; --! first flip-flop, can be metastable
@@ -24,9 +53,11 @@ ARCHITECTURE uart_rx_a OF uart_rx_e IS
   SIGNAL counters_hold_s : std_logic; --! '1' holds both counters
   SIGNAL byte_shift_s : std_logic; --! '1' lets the register take a bit
   SIGNAL byte_valid_s : std_logic; --! '1' in valid_st
+  --
   --! baud ticks counted in the running bit, it waits at the half, 4FF(0to15)
   SIGNAL baud_tick_count_s : integer RANGE 0 TO baud_ticks_per_bit_c - 1;
   SIGNAL bit_time_over_s : std_logic; --! '1' in the middle of a bit
+  --
   --! number of the data bit that is read next 3FF(0to7) 
   SIGNAL data_bit_count_s : integer RANGE 0 TO uart_data_bits_c - 1;
   SIGNAL shift_register_s : uart_byte_t; --! the byte, bit 0 came first 8FF

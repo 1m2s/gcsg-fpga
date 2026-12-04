@@ -4,6 +4,7 @@
 # Build Targets:
 #      all          - run every testbench in tb/ (default)
 #      tb_<block>   - run one testbench, e.g. make tb_sens_in
+#      doc          - build the HTML and PDF documentation in docs/doxygen
 #      clean        - remove the nvc library and the log
 #
 # Optional Switches:
@@ -24,7 +25,7 @@ TBS = $(basename $(notdir $(wildcard tb/tb_*.vhd)))
 # Log of the last run, searched for the success line in the same way as CI
 LOG = run.log
 
-.PHONY: all clean $(TBS)
+.PHONY: all doc clean $(TBS)
 
 all: $(TBS)
 
@@ -34,6 +35,12 @@ $(TBS):
 	@nvc --std=$(STD) -a $(PKG) $(ENT) $(ARCH) tb/$@.vhd -e $@_e -r 2>&1 \
 	  | tee $(LOG)
 	@grep -q "Everything is fine" $(LOG)
+
+# Build the HTML and PDF documentation into docs/doxygen
+doc:
+	mkdir -p docs/doxygen
+	doxygen Doxyfile
+	cd docs/doxygen/latex && tectonic refman.tex
 
 # work/ is the library folder nvc creates
 clean:

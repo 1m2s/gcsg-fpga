@@ -17,6 +17,7 @@ PACKAGE gcsg_pkg IS
   CONSTANT bcd_digit_count_c : positive := 7; --! BCD digits of the period
   CONSTANT bcd_digit_width_c : positive := 4; --! bits of one BCD digit
   CONSTANT bcd_digit_max_c : natural := 9; --! highest value of a BCD digit
+  --
   --! bits of the period: 7 digits of 4 bits are 28 bits
   CONSTANT per_width_c : positive := bcd_digit_count_c * bcd_digit_width_c;
   --! clock periods between two baud ticks: 125 MHz / (16 * 9600), rounded
@@ -37,16 +38,19 @@ PACKAGE gcsg_pkg IS
   CONSTANT ctrl_frequency_bit_c : natural := 2; --! '0' = 1 kHz, '1' = 2 kHz
   CONSTANT ctrl_amplitude_bit_c : natural := 3; --! '0' = full, '1' = half
   CONSTANT hex_digit_width_c : positive := 4; --! bits of one hexadecimal digit
+  --
   --! added to the low bits of A to F: A has the low bits 1 and the value 10
   CONSTANT hex_letter_offset_c : positive := 9;
   CONSTANT command_length_read_c : positive := 3; --! R and 2 address digits
   CONSTANT command_length_write_c : positive := 5; --! W and 4 digits
+  --
   --! most characters before CR, a command with more gets the error E3
   CONSTANT command_length_max_c : positive := command_length_write_c;
   CONSTANT command_addr_digits_c : positive := 2; --! digits of the address
   CONSTANT error_code_width_c : positive := 3; --! bits of an error code
   CONSTANT reply_digit_count_c : positive := 4; --! digits of the reply W or R
   CONSTANT error_digit_count_c : positive := 1; --! digits of the reply E
+  --
   --! characters of a message that are no digits: the letter, CR and LF
   CONSTANT message_frame_chars_c : positive := 3;
   --! characters of the longest message, P: 7 digits and the 3 others
@@ -54,6 +58,7 @@ PACKAGE gcsg_pkg IS
     bcd_digit_count_c + message_frame_chars_c;
   CONSTANT sine_width_c : positive := 8; --! bits of one sine value
   CONSTANT sine_samples_c : positive := 32; --! samples in one sine period
+  --
   --! clock periods per sample at 1 kHz: 125 MHz / (32 * 1 kHz), rounded
   CONSTANT sample_div_1khz_c : positive := 3906;
   --! clock periods per sample at 2 kHz: 125 MHz / (32 * 2 kHz), rounded
@@ -64,6 +69,7 @@ PACKAGE gcsg_pkg IS
   CONSTANT vga_line_front_c : positive := 16; --! pixels of the front porch
   CONSTANT vga_line_sync_c : positive := 96; --! pixels of the HSYNC pulse
   CONSTANT vga_line_back_c : positive := 48; --! pixels of the back porch
+  --
   --! pixels of one line, 800
   CONSTANT vga_line_total_c : positive := vga_line_visible_c +
     vga_line_front_c + vga_line_sync_c + vga_line_back_c;
@@ -78,6 +84,7 @@ PACKAGE gcsg_pkg IS
   CONSTANT vga_frame_front_c : positive := 10; --! lines of the front porch
   CONSTANT vga_frame_sync_c : positive := 2; --! lines of the VSYNC pulse
   CONSTANT vga_frame_back_c : positive := 33; --! lines of the back porch
+  --
   --! lines of one frame, 525
   CONSTANT vga_frame_total_c : positive := vga_frame_visible_c +
     vga_frame_front_c + vga_frame_sync_c + vga_frame_back_c;
@@ -92,6 +99,7 @@ PACKAGE gcsg_pkg IS
   CONSTANT vga_blue_width_c : positive := 5; --! bits of blue on the board
   CONSTANT vga_count_width_c : positive := 10; --! bits of the pixel count
   CONSTANT sine_index_width_c : positive := 5; --! bits of a table place
+  --
   --! 1 kHz: one table value is 2**3 = 8 pixels wide, a period 256 pixels
   CONSTANT vga_step_shift_1khz_c : natural := 3;
   --! 2 kHz: one table value is 2**2 = 4 pixels wide, a period 128 pixels

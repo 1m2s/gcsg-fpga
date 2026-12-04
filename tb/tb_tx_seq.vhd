@@ -20,6 +20,7 @@ ARCHITECTURE tb_tx_seq_a OF tb_tx_seq_e IS
   CONSTANT settle_c : time := 1 ns; --! wait before a check
   CONSTANT error_none_tb_c : error_code_t := "000"; --! given: no error
   CONSTANT error_e6_tb_c : error_code_t := "110"; --! given: code of E6
+  --
   --! rising edges from the one that reads a start pulse to the one that
   --! reads its done pulse, 130241 with the real uart_top at 9600 baud
   CONSTANT byte_time_c : positive := 4;
@@ -27,12 +28,14 @@ ARCHITECTURE tb_tx_seq_a OF tb_tx_seq_e IS
 
   SIGNAL clk_s : std_logic := '0'; --! clock
   SIGNAL rst_s : std_logic := '1'; --! reset
+  --
   --! wire for period_i
   SIGNAL period_value_s : period_t := (OTHERS => '0');
   SIGNAL valid_pulse_s : std_logic := '0'; --! wire for per_valid_i
   SIGNAL timeout_pulse_s : std_logic := '0'; --! wire for timeout_i
   SIGNAL reply_waiting_s : std_logic := '0'; --! wire for reply_request_i
   SIGNAL reply_is_write_s : std_logic := '1'; --! wire for reply_write_i
+  --
   --! wire for reply_addr_i
   SIGNAL reply_address_s : reg_addr_t := (OTHERS => '1');
   --! wire for reply_data_i
@@ -104,7 +107,7 @@ BEGIN
     VARIABLE pass_v : integer := 0; --! passed checks
     VARIABLE fail_v : integer := 0; --! failed checks
 
-    --! @brief One check: assertion plus counter
+    --! One check: assertion plus counter
     PROCEDURE check (ok_i : IN boolean; msg_i : IN string) IS
     BEGIN
       ASSERT ok_i REPORT msg_i SEVERITY error;

@@ -4,22 +4,48 @@
 --------------------------------------------------------------------------
 
 --! @brief Moore FSM that controls two flags, a message register and a counter
+--!
+--! @dot
+--! digraph tx_seq_fsm {
+--!   rankdir=LR;
+--!   node [shape=circle, fontname="Helvetica", fontsize=10];
+--!   edge [fontname="Helvetica", fontsize=9];
+--!   rst [shape=point, style=invis];
+--!   idle_st [shape=doublecircle,
+--!            label="idle_st\nmessage_load_s = '1'"];
+--!   start_st [label="start_st\ntx_start_s = '1'"];
+--!   wait_st [label="wait_st"];
+--!   ack_st [label="ack_st\nreply_ack_s = '1'"];
+--!   rst -> idle_st [label="rst_i"];
+--!   idle_st -> start_st [label="message_choice_s /= no_message"];
+--!   start_st -> wait_st [label="always"];
+--!   wait_st -> start_st
+--!     [label="tx_done_i = '1' and\nchar_count_s /= message_length_s"];
+--!   wait_st -> ack_st
+--!     [label="tx_done_i = '1' and\nchar_count_s = message_length_s\n" +
+--!            "and message_s = reply_message"];
+--!   wait_st -> idle_st
+--!     [label="tx_done_i = '1' and\nchar_count_s = message_length_s\n" +
+--!            "and message_s /= reply_message"];
+--!   ack_st -> idle_st [label="always"];
+--! }
+--! @enddot
 ARCHITECTURE tx_seq_a OF tx_seq_e IS
 
   --! @brief States of the FSM, the first one is the reset state
   TYPE tx_seq_state_t IS (
-    idle_st, --! no message runs, the next message is chosen
-    start_st, --! one character is given to the transmitter
-    wait_st, --! the transmitter sends that character
-    ack_st --! a reply is sent, cmd_dec gets the acknowledge
+    idle_st, -- no message runs, the next message is chosen
+    start_st, -- one character is given to the transmitter
+    wait_st, -- the transmitter sends that character
+    ack_st -- a reply is sent, cmd_dec gets the acknowledge
   );
 
-  --! @brief The messages, the first one means that nothing waits
+  --! The messages, the first one means that nothing waits
   TYPE message_t IS (
-    no_message, --! nothing waits
-    period_message, --! P and the 7 digits of the period
-    timeout_message, --! T
-    reply_message --! the reply to a command: W, R or E
+    no_message, -- nothing waits
+    period_message, -- P and the 7 digits of the period
+    timeout_message, -- T
+    reply_message -- the reply to a command: W, R or E
   );
 
   SIGNAL state_s : tx_seq_state_t; --! state of the FSM
@@ -31,9 +57,11 @@ ARCHITECTURE tx_seq_a OF tx_seq_e IS
   SIGNAL timeout_pending_s : std_logic; --! '1': a timeout waits
   SIGNAL message_choice_s : message_t; --! message that is taken next
   SIGNAL message_s : message_t; --! message that is sent now
+  --
   --! characters of the message that the transmitter has got so far
   SIGNAL char_count_s : integer RANGE 0 TO message_length_max_c;
   SIGNAL message_letter_s : uart_byte_t; --! first character of the message
+  --
   --! digits of the message in the form of a period, digit 0 in bits 3 to 0
   SIGNAL message_digits_s : period_t;
   --! number of digits of the message

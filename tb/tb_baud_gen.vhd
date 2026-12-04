@@ -17,6 +17,7 @@ ARCHITECTURE tb_baud_gen_a OF tb_baud_gen_e IS
 
   CONSTANT clk_period_c : time := 8 ns; --! 125 MHz
   CONSTANT settle_c : time := 1 ns; --! wait before a check
+  --
   --! expected clock periods between two baud ticks at 9600 baud
   CONSTANT baud_div_9600_tb_c : positive := 814;
   --! expected clock periods between two baud ticks at 19200 baud
@@ -72,7 +73,7 @@ BEGIN
     VARIABLE pass_v : integer := 0; --! passed checks
     VARIABLE fail_v : integer := 0; --! failed checks
 
-    --! @brief One check: assertion plus counter
+    --! One check: assertion plus counter
     PROCEDURE check (ok_i : IN boolean; msg_i : IN string) IS
     BEGIN
       ASSERT ok_i REPORT msg_i SEVERITY error;

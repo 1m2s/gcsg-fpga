@@ -4,17 +4,46 @@
 --------------------------------------------------------------------------
 
 --! @brief Moore FSM that controls a stopwatch and a period register
+--!
+--! @dot
+--! digraph per_meas_fsm {
+--!   rankdir=LR;
+--!   node [shape=circle, fontname="Helvetica", fontsize=10];
+--!   edge [fontname="Helvetica", fontsize=9];
+--!   rst [shape=point, style=invis];
+--!   wait_st [shape=doublecircle,
+--!            label="wait_st\nstopwatch_clear_s = '1'"];
+--!   skip_st [label="skip_st\nstopwatch_clear_s = '1'"];
+--!   half_st [label="half_st"];
+--!   full_st [label="full_st"];
+--!   copy_st [label="copy_st\nstopwatch_clear_s = '1'\nperiod_store_s = '1'"];
+--!   valid_st [label="valid_st\nper_valid_s = '1'"];
+--!   tout_st [label="tout_st\nstopwatch_clear_s = '1'\ntimeout_s = '1'"];
+--!   rst -> wait_st [label="rst_i"];
+--!   wait_st -> skip_st [label="pass_i = '1'"];
+--!   skip_st -> half_st [label="pass_i = '1'"];
+--!   half_st -> tout_st [label="bcd_count_s = timeout_bcd_g"];
+--!   half_st -> full_st
+--!     [label="bcd_count_s /= timeout_bcd_g\nand pass_i = '1'"];
+--!   full_st -> tout_st [label="bcd_count_s = timeout_bcd_g"];
+--!   full_st -> copy_st
+--!     [label="bcd_count_s /= timeout_bcd_g\nand pass_i = '1'"];
+--!   copy_st -> valid_st [label="always"];
+--!   valid_st -> half_st [label="always"];
+--!   tout_st -> wait_st [label="always"];
+--! }
+--! @enddot
 ARCHITECTURE per_meas_a OF per_meas_e IS
 
   --! @brief States of the FSM, the first one is the reset state
   TYPE per_meas_state_t IS (
-    wait_st, --! after a reset or a timeout
-    skip_st, --! first pulse seen, it is not counted
-    half_st, --! passage 1 seen, the stopwatch runs
-    full_st, --! passage 2 seen, the stopwatch runs
-    copy_st, --! passage 3 seen, the period is stored
-    valid_st, --! the new period is reported
-    tout_st --! the limit is reached, the timeout is reported
+    wait_st, -- after a reset or a timeout
+    skip_st, -- first pulse seen, it is not counted
+    half_st, -- passage 1 seen, the stopwatch runs
+    full_st, -- passage 2 seen, the stopwatch runs
+    copy_st, -- passage 3 seen, the period is stored
+    valid_st, -- the new period is reported
+    tout_st -- the limit is reached, the timeout is reported
   );
 
   SIGNAL state_s : per_meas_state_t; --! state of the FSM

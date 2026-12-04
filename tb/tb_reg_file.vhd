@@ -20,6 +20,7 @@ ARCHITECTURE tb_reg_file_a OF tb_reg_file_e IS
   --addresses are written here again so a wrong address in the package is found
   CONSTANT addr_id_tb_c : reg_addr_t := x"00"; --! expected address of ID
   CONSTANT addr_ctrl_tb_c : reg_addr_t := x"01"; --! expected address of CTRL
+  --
   --! the first address without a register
   CONSTANT addr_unused_tb_c : reg_addr_t := x"02";
   --! the highest address, it has no register
@@ -116,7 +117,7 @@ BEGIN
     VARIABLE pass_v : integer := 0; --! passed checks
     VARIABLE fail_v : integer := 0; --! failed checks
 
-    --! @brief One check: assertion plus counter
+    --! One check: assertion plus counter
     --ok is true or false, when its false it prints msg_i with the severity error
     PROCEDURE check (ok_i : IN boolean; msg_i : IN string) IS
     BEGIN

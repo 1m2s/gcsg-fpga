@@ -57,11 +57,12 @@ static constexpr std::size_t REPLY_DIGIT_COUNT =
 /* Digits of the message E (error_digit_count_c) */
 static constexpr std::size_t ERROR_DIGIT_COUNT = 1u;
 
-/* Error codes that the FPGA sends (error_code_*_c), the code 5 is not used */
+/* Error codes that the FPGA sends (error_code_*_c), the codes 1 to 6 */
 static constexpr uint32_t ERROR_CODE_UNKNOWN = 1u;
 static constexpr uint32_t ERROR_CODE_SYNTAX = 2u;
 static constexpr uint32_t ERROR_CODE_TOO_LONG = 3u;
 static constexpr uint32_t ERROR_CODE_ADDRESS = 4u;
+static constexpr uint32_t ERROR_CODE_RANGE = 5u;
 static constexpr uint32_t ERROR_CODE_READ_ONLY = 6u;
 
 /* The longest message is P, the header gives its length to other modules */
@@ -138,7 +139,7 @@ static bool message_parser_read_reply(const char *p_digits,
  * @param[out] values       error_code is written when the return value is
  *                          true.
  *
- * @return true: one digit follows the letter and it is 1, 2, 3, 4 or 6.
+ * @return true: one digit follows the letter and it is 1 to 6.
  *         false: anything else.
  */
 static bool message_parser_read_error(const char *p_digits,
@@ -306,6 +307,7 @@ static bool message_parser_read_error(const char *p_digits,
             case ERROR_CODE_SYNTAX:
             case ERROR_CODE_TOO_LONG:
             case ERROR_CODE_ADDRESS:
+            case ERROR_CODE_RANGE:
             case ERROR_CODE_READ_ONLY:
                 /* A4: one decimal digit is 9 at most, so it fits */
                 values.error_code = static_cast<uint8_t>(error_code);
@@ -313,7 +315,7 @@ static bool message_parser_read_error(const char *p_digits,
                 break;
 
             default:
-                /* F5: the FPGA never sends 0, 5, 7, 8 or 9 */
+                /* F5: the FPGA never sends 0, 7, 8 or 9 */
                 break;
         }
     }

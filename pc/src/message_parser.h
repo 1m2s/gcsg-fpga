@@ -52,7 +52,7 @@ struct message_values_t
     uint32_t period_us;  /**< PERIOD: the period, us, 0 to 9999999 */
     uint8_t reg_addr;    /**< REPLY_READ, REPLY_WRITE: register address */
     uint8_t reg_value;   /**< REPLY_READ, REPLY_WRITE: register content */
-    uint8_t error_code;  /**< REPLY_ERROR: 1, 2, 3, 4 or 6 */
+    uint8_t error_code;  /**< REPLY_ERROR: the code, 1 to 6 */
 };
 
 /******************************************************************************

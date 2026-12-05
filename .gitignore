@@ -52,3 +52,7 @@ docs/doxygen/
 vhdl_ls.toml
 .DS_Store
 Thumbs.db
+
+# Vivado project and results of scripts/run_gcsg.tcl
+/vivado/
+/export/

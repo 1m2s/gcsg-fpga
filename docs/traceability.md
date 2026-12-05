@@ -1,12 +1,12 @@
 # Requirements traceability
 
 Which test proves which requirement. State of 5 Dec 2026, branch
-`top`, commit 8171c33.
+`top`, commit 2924c7d.
 
 - Requirements: the 81 IDs of "Functional Requirements" of
   19 Oct 2026, the same list as chapter 1 of the specification.
-- Tests: the 102 tests (T numbers) in the 14 testbenches of `tb/`,
-  2039 checks in total.
+- Tests: the 104 tests (T numbers) in the 14 testbenches of `tb/`,
+  2084 checks in total.
 - A test name such as `tb_per_meas T2` is the comment `-- T2:` in
   `tb/tb_per_meas.vhd`.
 
@@ -30,14 +30,14 @@ Which test proves which requirement. State of 5 Dec 2026, branch
 
 | First status word | Requirements |
 |---|---|
-| tested | 50 |
+| tested | 51 |
 | review | 3 |
 | done | 3 |
 | open | 2 |
 | board | 9 |
 | PC | 4 |
 | not built | 6 |
-| not met | 1 |
+| not met | 0 |
 | not needed | 1 |
 | dropped | 2 |
 | all | 81 |
@@ -106,10 +106,10 @@ have a board part that is still open.
 | C01 | Registers writable from a terminal | tb_cmd_dec T2, T3<br>tb_gcsg_top T4, T6 | tested, board | The requirement asks for a PC serial terminal. |
 | C02 | Registers readable from a terminal | tb_cmd_dec T3, T10<br>tb_gcsg_top T5 | tested, board |  |
 | C03 | Setting changes only after the whole command is checked | tb_cmd_dec T2, T7 | tested |  |
-| C04 | Value out of range is rejected, not cut | - | not met | No register has a range any more, so error E5 has no check. Bits 7 to 4 of a write to CTRL are dropped: W01A9 stores 9 and replies W0109 (tb_cmd_dec T2, tb_reg_file T3). |
-| C05 | Rejected command changes no setting | tb_cmd_dec T4, T5, T6, T8<br>tb_gcsg_top T7 | tested |  |
+| C04 | Value out of range is rejected, not cut | tb_cmd_dec T12, T13 | tested | CTRL is the only register that can be written, its range is x"00" to x"0F". A write with one of the bits 7 to 4 set gets E5 and nothing is written: W0110, W0180, W01A9 (T12). W00A9 gets E6, read only is checked before the range (T13). |
+| C05 | Rejected command changes no setting | tb_cmd_dec T4, T5, T6, T8, T12<br>tb_gcsg_top T7 | tested |  |
 | C06 | Unknown commands rejected | tb_cmd_dec T5, T7, T8 | tested | E1 for an unknown letter, E4 for an unknown address. |
-| C07 | Valid command after a rejected one works | tb_cmd_dec T9, T10 | tested |  |
+| C07 | Valid command after a rejected one works | tb_cmd_dec T9, T10, T12 | tested |  |
 | C08 | Success or error reply to each command | tb_cmd_dec T2<br>tb_tx_seq T3, T4, T5<br>tb_gcsg_top T4, T5, T6, T7 | tested, board | The requirement asks for a PC serial terminal. |
 | C09 | Malformed commands rejected | tb_cmd_dec T5, T6, T11 | tested |  |
 | C10 | Over-long commands rejected | tb_cmd_dec T4 | tested |  |
@@ -171,7 +171,7 @@ have a board part that is still open.
 |---|---|---|---|---|
 | V01 | Simulated in Vivado on Linux | - | done | 2 Dec: 14 of 14 testbenches, 2039 checks (`docs/vivado_results.md`). Sign-off is on 14 Dec. |
 | V02 | Testbenches check themselves with assertions | - | review | Every check is one assertion with a counter. Each testbench ends with "Everything is fine: N checks passed". |
-| V03 | Boundary values are tested | tb_sens_in T3, T4<br>tb_per_meas T7, T8, T9<br>tb_cmd_dec T4, T6<br>tb_uart_rx T3, T5 | tested |  |
+| V03 | Boundary values are tested | tb_sens_in T3, T4<br>tb_per_meas T7, T8, T9<br>tb_cmd_dec T4, T6, T12<br>tb_uart_rx T3, T5 | tested |  |
 | V04 | UART input to sine values, blocks connected | tb_gcsg_top T4, T6 | tested |  |
 | V05 | All testbenches rerun after every correction | - | done | `make` runs all 14. GitHub runs them at every push (`.github/workflows/ci.yml`). |
 | V06 | Synthesized with Vivado on Linux | - | done | 2 Dec: 0 errors, 0 latches. To be run again with the pin file. |
@@ -188,7 +188,7 @@ have a board part that is still open.
 
 ## Tests that no requirement names
 
-24 of the 102 tests are not named above. All of them test the reset.
+24 of the 104 tests are not named above. All of them test the reset.
 The requirements have no ID for the reset of the whole design: R05 and R06
 are about the registers only. A requirement for the reset could be added
 to the final specification.

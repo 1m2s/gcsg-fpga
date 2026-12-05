@@ -23,6 +23,7 @@ ARCHITECTURE tb_cmd_dec_a OF tb_cmd_dec_e IS
   CONSTANT error_e2_tb_c : error_code_t := "010"; --! expected code of E2
   CONSTANT error_e3_tb_c : error_code_t := "011"; --! expected code of E3
   CONSTANT error_e4_tb_c : error_code_t := "100"; --! expected code of E4
+  CONSTANT error_e5_tb_c : error_code_t := "101"; --! expected code of E5
   CONSTANT error_e6_tb_c : error_code_t := "110"; --! expected code of E6
   --
   --! the characters next to 0 to 9, A to F and a to f, none is a digit:
@@ -305,9 +306,9 @@ BEGIN
     rst_s <= '0';
 
     -- T2: write to CTRL
-    -- Does: W01A9 and CR are sent. CR is read at E = 124 ns.
+    -- Does: W0109 and CR are sent. CR is read at E = 124 ns.
     -- Expects: after E + 1 (132 ns) the write pulse is '1', reg_addr_o is
-    -- x"01", reg_write_data_o is x"A9" and CTRL is still 0000. After
+    -- x"01", reg_write_data_o is x"09" and CTRL is still 0000. After
     -- E + 2 (140 ns) the pulse is '0', CTRL is 1001 and the request is
     -- '1': reply to a write, x"01", x"09", no error. After the
     -- acknowledge (read at 148 ns) the request is '0'. 1 write pulse, 1
@@ -316,18 +317,16 @@ BEGIN
     -- only after the whole command is checked (C03): CTRL is still 0000
     -- one clock period after CR, and there is one write pulse. Address
     -- and value are stable in the clock period of the pulse. The reply
-    -- gives the value that the register holds (x"09"), not the value of
-    -- the command (x"A9"): CTRL stores 4 bits. A is the first letter and
-    -- 9 the last digit of their ranges.
+    -- gives the value that the register holds. x"09" is in the range
+    -- of CTRL: the bits 7 to 4 are '0'. 9 is the last digit of 0 to 9.
     -- Finds: no write pulse; a pulse of two clock periods; the request in
-    -- write_st; digits shifted the wrong way; 9 or A not a digit; the
-    -- + 9 of the letters wrong; reply_data_o gives the value of the
-    -- command.
+    -- write_st; digits shifted the wrong way; 9 not a digit; the range
+    -- check also looks at bit 3.
     -- rising edge at 116 ns, CR at 119 ns
-    send_text("W01A9" & CR);
+    send_text("W0109" & CR);
     wait_edges(2); -- rising edge at 132 ns, now 133 ns
     check_outputs('1', '0', "0000", "T2: write pulse");
-    check_write(x"01", x"A9", "T2: write pulse");
+    check_write(x"01", x"09", "T2: write pulse");
     -- rising edge at 140 ns, check at 141 ns
     check_edges(1, '0', '1', "1001", "T2: reply");
     check_reply('1', x"01", x"09", "T2: reply");
@@ -337,25 +336,25 @@ BEGIN
     check_count(1, 1, "T2");
 
     -- T3: lower case
-    -- Does: w01fa and CR are sent (CR read at 252 ns), then r00 and CR
+    -- Does: w010a and CR are sent (CR read at 252 ns), then r00 and CR
     -- (CR read at 340 ns).
-    -- Expects: write pulse with x"01" and x"FA", CTRL goes from 1001 to
+    -- Expects: write pulse with x"01" and x"0A", CTRL goes from 1001 to
     -- 1010, reply to a write, x"01", x"0A". The read has its request
     -- already after E + 1 (348 ns): reply to a read, x"00", x"47", no
     -- write pulse. 2 write pulses, 3 requests.
-    -- Why: letters may be upper or lower case (specification). f is the
-    -- last and a the first letter of a to f. A read (C02) needs no write
+    -- Why: letters may be upper or lower case (specification). a is the
+    -- first letter of a to f, f is in T12. A read (C02) needs no write
     -- state, so its request comes one clock period earlier. ID is read
     -- only, but a read of it is no error.
-    -- Finds: w or r not known; a to f not digits; a wrong character code
-    -- of w, r, a or f in the package; a read that goes to write_st; the
-    -- check of read only also done for a read; the counter not cleared
-    -- after a command.
+    -- Finds: w or r not known; a to f not digits; the + 9 of the letters
+    -- wrong; a wrong character code of w, r or a in the package; a read
+    -- that goes to write_st; the check of read only also done for a
+    -- read; the counter not cleared after a command.
     -- rising edge at 244 ns, CR at 247 ns
-    send_text("w01fa" & CR);
+    send_text("w010a" & CR);
     wait_edges(2); -- rising edge at 260 ns, now 261 ns
     check_outputs('1', '0', "1001", "T3: write pulse");
-    check_write(x"01", x"FA", "T3: write pulse");
+    check_write(x"01", x"0A", "T3: write pulse");
     -- rising edge at 268 ns, check at 269 ns
     check_edges(1, '0', '1', "1010", "T3: reply to w");
     check_reply('1', x"01", x"0A", "T3: reply to w");
@@ -381,7 +380,7 @@ BEGIN
     -- number that is too long (V03). "Too long" is the first check, so E3
     -- wins over E1 and E2. The counter stops at 6: with 8 characters a
     -- counter of 3 bits that does not stop would be back at 0.
-    -- Finds: the counter stops at 5 (W010F5 then writes x"F5"); "most
+    -- Finds: the counter stops at 5 (W010F5 then gets E5); "most
     -- characters" is 6 in the package; no check of "too long"; E3 and E1
     -- swapped; a write with an error that still gets its write pulse;
     -- the error code not stored; the counter does not stop (the
@@ -451,7 +450,7 @@ BEGIN
     -- character that is no hexadecimal digit is rejected (C09) and
     -- changes nothing (C05). Here the character is a value digit, in T11
     -- it is an address digit. The first and the last digit of each range
-    -- are in T2, T3 and T9 (0, 9, A, F, a, f).
+    -- are in T2, T3, T9 and T12 (0, 9, A, F, a, f).
     -- Finds: the character code of 0, 9, A, F, a or f in the package
     -- wrong by one, so that one more character is a digit; AND typed as
     -- OR in a letter range; no check of the digits, or a check only for
@@ -631,7 +630,82 @@ BEGIN
     check_edges(1, '0', '0', "0000", "T11: after the acknowledge");
     check_count(3, 20, "T11");
 
-    -- Result, still at 2573 ns
+    -- T12: value out of range
+    -- Does: five commands are sent, each with CR: w010f, W0110, W0180,
+    -- W01A9 and R01 (CR read at 2676, 2796, 2908, 3020 and 3100 ns).
+    -- Expects: w010f is done: write pulse with x"01" and x"0F", CTRL
+    -- goes from 0000 to 1111, reply to a write, x"01", x"0F". W0110,
+    -- W0180 and W01A9 get E5 (requests after 2804, 2916 and 3028 ns),
+    -- no write pulse, CTRL stays 1111. R01 gets the reply to a read,
+    -- x"01", x"0F", no error (request after 3108 ns). 4 write pulses,
+    -- 25 requests.
+    -- Why: CTRL stores the bits 3 to 0. A write with one of the bits 7
+    -- to 4 set is rejected (C04) and changes nothing (C05). x"0F" is
+    -- the highest value that is allowed, x"10" the lowest that is not
+    -- (V03). x"10" has only bit 4 set and x"80" only bit 7, the two ends
+    -- of the checked bits. The low bits of x"A9" would make CTRL 1001.
+    -- A valid command after E5 is done (C07). When R01 is checked, the
+    -- value register still holds x"A9": the range counts only for a
+    -- write. f is the last letter of a to f, A the first of A to F.
+    -- Finds: no range check; the checked bits start at bit 5 (W0110 is
+    -- written) or end at bit 6 (W0180 is written); the range also
+    -- checked for a read; a wrong code for E5; A or f not a digit.
+    -- rising edge at 2668 ns, CR at 2671 ns
+    send_text("w010f" & CR);
+    wait_edges(2); -- rising edge at 2684 ns, now 2685 ns
+    check_outputs('1', '0', "0000", "T12: write pulse");
+    check_write(x"01", x"0F", "T12: write pulse");
+    -- rising edge at 2692 ns, check at 2693 ns
+    check_edges(1, '0', '1', "1111", "T12: reply to w");
+    check_reply('1', x"01", x"0F", "T12: reply to w");
+    send_ack; -- rising edge at 2692 ns, '1' at 2695 ns
+    -- rising edge at 2788 ns, CR at 2791 ns
+    send_text("W0110" & CR);
+    wait_edges(2); -- rising edge at 2804 ns, now 2805 ns
+    check_outputs('0', '1', "1111", "T12: W0110");
+    check_error(error_e5_tb_c, "T12: W0110");
+    send_ack; -- rising edge at 2804 ns, '1' at 2807 ns
+    -- rising edge at 2900 ns, CR at 2903 ns
+    send_text("W0180" & CR);
+    wait_edges(2); -- rising edge at 2916 ns, now 2917 ns
+    check_outputs('0', '1', "1111", "T12: W0180");
+    check_error(error_e5_tb_c, "T12: W0180");
+    send_ack; -- rising edge at 2916 ns, '1' at 2919 ns
+    -- rising edge at 3012 ns, CR at 3015 ns
+    send_text("W01A9" & CR);
+    wait_edges(2); -- rising edge at 3028 ns, now 3029 ns
+    check_outputs('0', '1', "1111", "T12: W01A9");
+    check_error(error_e5_tb_c, "T12: W01A9");
+    send_ack; -- rising edge at 3028 ns, '1' at 3031 ns
+    -- rising edge at 3092 ns, CR at 3095 ns
+    send_text("R01" & CR);
+    wait_edges(2); -- rising edge at 3108 ns, now 3109 ns
+    check_outputs('0', '1', "1111", "T12: reply to R");
+    check_reply('0', x"01", x"0F", "T12: reply to R");
+    send_ack; -- rising edge at 3108 ns, '1' at 3111 ns
+    -- rising edge at 3116 ns, check at 3117 ns
+    check_edges(1, '0', '0', "1111", "T12: after the acknowledge");
+    check_count(4, 25, "T12");
+
+    -- T13: read only and out of range
+    -- Does: W00A9 and CR are sent (CR read at 3220 ns).
+    -- Expects: E6 (request after 3228 ns). No write pulse, CTRL stays
+    -- 1111. 4 write pulses, 26 requests.
+    -- Why: ID is read only and x"A9" is out of range, so two checks
+    -- fail. The value is looked at only when the register is there and
+    -- can be written: E6 is checked before E5.
+    -- Finds: E5 and E6 swapped; the range checked before the address.
+    -- rising edge at 3212 ns, CR at 3215 ns
+    send_text("W00A9" & CR);
+    wait_edges(2); -- rising edge at 3228 ns, now 3229 ns
+    check_outputs('0', '1', "1111", "T13: W00A9");
+    check_error(error_e6_tb_c, "T13: W00A9");
+    send_ack; -- rising edge at 3228 ns, '1' at 3231 ns
+    -- rising edge at 3236 ns, check at 3237 ns
+    check_edges(1, '0', '0', "1111", "T13: after the acknowledge");
+    check_count(4, 26, "T13");
+
+    -- Result, still at 3237 ns
     IF (fail_v = 0) THEN
       REPORT "Everything is fine: " & integer'image(pass_v)
              & " checks passed" SEVERITY note;

@@ -10,9 +10,10 @@
  * gets the periods. Each message prints one line. At the end the program
  * prints how many messages of each kind came.
  *
- * At this stage the input is read as it is. A serial port is not set up
- * yet (baud rate, raw mode), so the input is a file or the standard input
- * (/dev/stdin).
+ * The input is a serial port, a file or the standard input (/dev/stdin). A
+ * serial port is set to raw mode, 8N1 and the baud rate (serial_port.h). A
+ * file and the standard input are read as they are, the baud rate is not
+ * used for them.
  *
  * Target: Linux and macOS, C++17.
  *
@@ -29,13 +30,13 @@
 #include <cstdlib>
 #include <cstring>
 
-#include <fcntl.h>
 #include <signal.h>
 #include <unistd.h>
 
 #include "gravity_calc.h"
 #include "line_reader.h"
 #include "message_parser.h"
+#include "serial_port.h"
 
 /******************************************************************************
  Constants
@@ -50,13 +51,9 @@ static constexpr int ARG_COUNT_WITHOUT_BAUD = 3;
 static constexpr int ARG_COUNT_WITH_BAUD = 4;
 
 /*
- * Baud rates of the FPGA: 9600 after a reset, 19200 when bit 1 of CTRL is
- * '1' (ctrl_baud_bit_c in gcsg_pkg.vhd)
+ * The two baud rates of serial_port.h as text, as they are typed on the
+ * command line
  */
-static constexpr uint32_t BAUD_RATE_RESET = 9600u;
-static constexpr uint32_t BAUD_RATE_FAST = 19200u;
-
-/* The same two rates as text, as they are typed on the command line */
 static constexpr char BAUD_TEXT_RESET[] = "9600";
 static constexpr char BAUD_TEXT_FAST[] = "19200";
 
@@ -65,6 +62,9 @@ static constexpr char BAUD_TEXT_FAST[] = "19200";
  * CR and LF, so a few messages fit. The size changes no result.
  */
 static constexpr std::size_t READ_BUFFER_SIZE = 64u;
+
+/* Number of the input as long as it is not open, open never gives it */
+static constexpr int INPUT_FD_NOT_OPEN = -1;
 
 /* The two values of the flag that Ctrl+C sets */
 static constexpr sig_atomic_t STOP_NOT_REQUESTED = 0;
@@ -95,7 +95,7 @@ enum class run_status_t
 {
     OK = 0,      /**< the input was read to its end or to Ctrl+C */
     ERR_SIGNAL,  /**< Ctrl+C could not be set up */
-    ERR_OPEN,    /**< the input could not be opened */
+    ERR_OPEN,    /**< the input could not be opened or not be set up */
     ERR_READ,    /**< a read from the input failed */
     ERR_CLOSE    /**< the input could not be closed */
 };
@@ -245,6 +245,22 @@ static run_status_t main_read_input(int input_fd, message_counts_t &counts);
 static void main_print_summary(const message_counts_t &counts);
 
 /**
+ * @brief Open the input, print the settings or the reason of an error
+ *
+ * A serial port is set up by serial_port_open. The first line of the
+ * program says what the input is: a serial port with its baud rate, or no
+ * serial port.
+ *
+ * @param[in]  args      The checked arguments.
+ * @param[out] input_fd  Number of the open input, for read and close.
+ *                       Written when the return value is true.
+ *
+ * @return true: the input is open. false: it is not, the reason is
+ *         printed.
+ */
+static bool main_open_input(const program_args_t &args, int &input_fd);
+
+/**
  * @brief Open the input, read it to its end, print the summary, close it
  *
  * @param args  The checked arguments. gravity_calc_init has already got
@@ -268,7 +284,7 @@ static run_status_t main_run(const program_args_t &args);
 int main(int argc, char *argv[])
 {
     int exit_code = EXIT_FAILURE;
-    program_args_t args = {0.0, nullptr, BAUD_RATE_RESET};
+    program_args_t args = {0.0, nullptr, SERIAL_BAUD_RATE_RESET};
 
     const args_status_t args_status = main_read_args(argc, argv, args);
 
@@ -356,12 +372,12 @@ static args_status_t main_parse_baud(const char *p_text, uint32_t &baud_rate)
     /* strcmp returns 0 when the two texts are the same */
     if (std::strcmp(p_text, BAUD_TEXT_RESET) == 0)
     {
-        baud_rate = BAUD_RATE_RESET;
+        baud_rate = SERIAL_BAUD_RATE_RESET;
         status = args_status_t::OK;
     }
     else if (std::strcmp(p_text, BAUD_TEXT_FAST) == 0)
     {
-        baud_rate = BAUD_RATE_FAST;
+        baud_rate = SERIAL_BAUD_RATE_FAST;
         status = args_status_t::OK;
     }
     else
@@ -381,7 +397,7 @@ static args_status_t main_read_args(int argc, const char *const argv[],
     if ((argc == ARG_COUNT_WITHOUT_BAUD) || (argc == ARG_COUNT_WITH_BAUD))
     {
         args.p_input_name = argv[ARG_INDEX_INPUT];
-        args.baud_rate = BAUD_RATE_RESET;
+        args.baud_rate = SERIAL_BAUD_RATE_RESET;
         status = main_parse_length(argv[ARG_INDEX_LENGTH], args.length_m);
 
         if ((status == args_status_t::OK) && (argc == ARG_COUNT_WITH_BAUD))
@@ -574,10 +590,61 @@ static void main_print_summary(const message_counts_t &counts)
                       counts.reply_count, counts.ignored_count);
 }
 
+static bool main_open_input(const program_args_t &args, int &input_fd)
+{
+    bool is_open = false;
+
+    switch (serial_port_open(args.p_input_name, args.baud_rate, input_fd))
+    {
+        case serial_status_t::OK:
+            (void)std::printf("Length %.4f m, input %s, serial port at %"
+                              PRIu32 " baud\n",
+                              args.length_m, args.p_input_name,
+                              args.baud_rate);
+            is_open = true;
+            break;
+
+        case serial_status_t::NOT_A_PORT:
+            /* A file or the standard input: the baud rate is not used */
+            (void)std::printf("Length %.4f m, input %s, no serial port\n",
+                              args.length_m, args.p_input_name);
+            is_open = true;
+            break;
+
+        case serial_status_t::ERR_OPEN:
+            (void)std::fprintf(stderr, "The input %s cannot be opened: %s\n",
+                               args.p_input_name, std::strerror(errno));
+            break;
+
+        case serial_status_t::ERR_SETUP:
+            (void)std::fprintf(stderr,
+                               "The serial port %s cannot be set up: %s\n",
+                               args.p_input_name, std::strerror(errno));
+            break;
+
+        case serial_status_t::ERR_NOT_SET:
+            (void)std::fprintf(stderr,
+                               "The serial port %s does not take 8N1 and %"
+                               PRIu32 " baud\n",
+                               args.p_input_name, args.baud_rate);
+            break;
+
+        case serial_status_t::ERR_BAUD:
+        default:
+            /* F5: main_parse_baud lets only 9600 and 19200 through */
+            (void)std::fprintf(stderr,
+                               "The baud rate must be 9600 or 19200.\n");
+            break;
+    }
+
+    return is_open;
+}
+
 static run_status_t main_run(const program_args_t &args)
 {
     run_status_t status = run_status_t::OK;
     message_counts_t counts = {0u, 0u, 0u, 0u};
+    int input_fd = INPUT_FD_NOT_OPEN;
 
     line_reader_init();
 
@@ -587,41 +654,28 @@ static run_status_t main_run(const program_args_t &args)
                            std::strerror(errno));
         status = run_status_t::ERR_SIGNAL;
     }
+    else if (!main_open_input(args, input_fd))
+    {
+        status = run_status_t::ERR_OPEN;
+    }
     else
     {
-        /* F1: open returns a number below 0 when it failed */
-        const int input_fd = open(args.p_input_name, O_RDONLY);
+        status = main_read_input(input_fd, counts);
 
-        if (input_fd < 0)
+        /* The terminal shows ^C and stays in that line */
+        if (s_stop_request != STOP_NOT_REQUESTED)
         {
-            (void)std::fprintf(stderr, "The input %s cannot be opened: %s\n",
-                               args.p_input_name, std::strerror(errno));
-            status = run_status_t::ERR_OPEN;
+            (void)std::printf("\n");
         }
-        else
+
+        main_print_summary(counts);
+
+        /* F1: the first error is kept, an error of close comes last */
+        if ((close(input_fd) != 0) && (status == run_status_t::OK))
         {
-            (void)std::printf("Length %.4f m, input %s, %" PRIu32 " baud\n",
-                              args.length_m, args.p_input_name,
-                              args.baud_rate);
-
-            status = main_read_input(input_fd, counts);
-
-            /* The terminal shows ^C and stays in that line */
-            if (s_stop_request != STOP_NOT_REQUESTED)
-            {
-                (void)std::printf("\n");
-            }
-
-            main_print_summary(counts);
-
-            /* F1: the first error is kept, an error of close comes last */
-            if ((close(input_fd) != 0) && (status == run_status_t::OK))
-            {
-                (void)std::fprintf(stderr,
-                                   "The input cannot be closed: %s\n",
-                                   std::strerror(errno));
-                status = run_status_t::ERR_CLOSE;
-            }
+            (void)std::fprintf(stderr, "The input cannot be closed: %s\n",
+                               std::strerror(errno));
+            status = run_status_t::ERR_CLOSE;
         }
     }
 

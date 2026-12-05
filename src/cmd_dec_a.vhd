@@ -329,7 +329,8 @@ BEGIN
 
   --! @brief The checks in the order of the specification, the first error wins
   check_p : PROCESS(char_count_s, command_unknown_s, digit_error_s,
-    command_length_s, command_write_s, reg_addr_ok_i, reg_writable_i)
+    command_length_s, command_write_s, reg_addr_ok_i, reg_writable_i,
+    write_data_s)
   BEGIN
     -- default: no error
     check_error_s <= error_code_none_c;
@@ -343,6 +344,9 @@ BEGIN
       check_error_s <= error_code_address_c;
     ELSIF (command_write_s = '1' AND reg_writable_i = '0') THEN
       check_error_s <= error_code_read_only_c;
+    ELSIF (command_write_s = '1' AND unsigned(
+           write_data_s(reg_width_c - 1 DOWNTO ctrl_bit_count_c)) /= 0) THEN
+      check_error_s <= error_code_range_c;
     END IF;
   END PROCESS check_p;
 

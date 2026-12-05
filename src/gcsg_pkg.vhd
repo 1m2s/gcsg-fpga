@@ -163,12 +163,13 @@ PACKAGE gcsg_pkg IS
   CONSTANT char_upper_p_c : uart_byte_t := x"50"; --! P, a period
   CONSTANT char_upper_t_c : uart_byte_t := x"54"; --! T, a timeout
   CONSTANT char_upper_e_c : uart_byte_t := x"45"; --! E, a rejected command
-  -- error codes, they need error_code_t, the code 5 is not used
+  -- error codes, they need error_code_t
   CONSTANT error_code_none_c : error_code_t := "000"; --! no error
   CONSTANT error_code_unknown_c : error_code_t := "001"; --! E1, not W or R
   CONSTANT error_code_syntax_c : error_code_t := "010"; --! E2, length or digit
   CONSTANT error_code_too_long_c : error_code_t := "011"; --! E3, too long
   CONSTANT error_code_address_c : error_code_t := "100"; --! E4, no register
+  CONSTANT error_code_range_c : error_code_t := "101"; --! E5, out of range
   CONSTANT error_code_read_only_c : error_code_t := "110"; --! E6, read only
   -- the sine table needs sine_table_t
   --! value of sample k: round(128 + 127 * sin(2 * pi * k / 32))

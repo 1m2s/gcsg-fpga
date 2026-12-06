@@ -25,7 +25,7 @@
 /******************************************************************************
  Constants
 ******************************************************************************/
-/*
+/**
  * Characters of the longest message without CR and LF: P and 7 digits.
  * message_length_max_c in gcsg_pkg.vhd is 10, it counts CR and LF too. A
  * buffer for one line needs this size.

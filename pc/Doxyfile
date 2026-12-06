@@ -1,0 +1,22 @@
+# Doxygen settings for the GCSG PC program, PDF only: make doc
+# Only the settings that differ from the defaults of doxygen 1.18
+
+# Name on the title page
+PROJECT_NAME           = "GCSG PC program"
+
+# The start page and the modules, test/ is left out
+INPUT                  = mainpage.md src
+# mainpage.md becomes the first chapter of the PDF
+USE_MDFILE_AS_MAINPAGE = mainpage.md
+
+# pc/build/ is not committed, make clean removes it
+OUTPUT_DIRECTORY       = build/doxygen
+# The PDF is the only output, LaTeX is on by default
+GENERATE_HTML          = NO
+# No code listings: no copy of each header (SOURCE_BROWSER is NO already)
+VERBATIM_HEADERS       = NO
+# Smaller pages and a shorter index
+COMPACT_LATEX          = YES
+
+# Print only warnings, so make doc shows nothing when every comment is fine
+QUIET                  = YES

@@ -6,6 +6,7 @@
 #      test         - build the test programs and run them
 #      replay       - build gcsg_pc and run it with the replay file
 #      replay_file  - write test/replay_lines.txt again
+#      doc          - build the PDF manual, copy it to ../docs/
 #      clean        - remove the folder build
 #
 # Optional Switches:
@@ -45,6 +46,14 @@ REPLAY_LINES = \
        P15O3274 P150327 E7 X \
        R0047 W010C E6
 
+# Output folder of doxygen (OUTPUT_DIRECTORY in Doxyfile) and the place of
+# the PDF in the repository
+DOC_DIR = $(BUILD)/doxygen
+DOC_PDF = ../docs/GCSG_pc_manual.pdf
+
+# Main LaTeX file that doxygen writes, tectonic makes the PDF of it
+DOC_TEX = $(DOC_DIR)/latex/refman.tex
+
 # C++17, optimised (some warnings need it), every warning is an error
 CXXFLAGS = \
        -std=c++17 \
@@ -66,7 +75,7 @@ CXXFLAGS = \
        -Wmissing-declarations
 
 # test is also the name of a folder, so make must be told it is no file
-.PHONY: all test replay replay_file clean
+.PHONY: all test replay replay_file doc clean
 
 # The @ hides the commands, each step prints one short line instead
 
@@ -115,6 +124,27 @@ replay_file:
 	@echo "== write $(REPLAY_FILE)"
 	@printf '%s\r\n' $(REPLAY_LINES) > $(REPLAY_FILE)
 
+# Builds the PDF manual: doxygen writes LaTeX, tectonic makes the PDF of it.
+# The copy in ../docs/ is committed, so it can be read on GitHub.
+#
+# The space between paragraphs loses its "minus 2ex". With it, text ran
+# onto the footer in front of a table: tabularray 2022A in tectonic starts
+# a table that does not fit with a skip of \pagegoal - \pagetotal. That
+# skip is negative when the page only fits by this shrink, so the shrink
+# is never used and the text sticks out at the bottom. make stops if
+# doxygen writes the line in another way.
+doc:
+	@mkdir -p $(DOC_DIR)
+	@echo "== doxygen Doxyfile"
+	@doxygen Doxyfile
+	@echo "== paragraph space without shrink in $(DOC_TEX)"
+	@sed -i.orig 's/{3ex plus 2ex minus 2ex}/{3ex plus 2ex}/' $(DOC_TEX)
+	@grep -q '{3ex plus 2ex}}' $(DOC_TEX) || \
+	  { echo "== paragraph space not found in $(DOC_TEX)"; exit 1; }
+	@echo "== tectonic $(DOC_DIR)/latex/refman.tex"
+	@cd $(DOC_DIR)/latex && tectonic refman.tex
+	@echo "== copy the PDF to $(DOC_PDF)"
+	@cp $(DOC_DIR)/latex/refman.pdf $(DOC_PDF)
+
 clean:
 	rm -rf $(BUILD)
-	

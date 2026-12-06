@@ -56,3 +56,8 @@ Thumbs.db
 # Vivado project and results of scripts/run_gcsg.tcl
 /vivado/
 /export/
+
+# ----------------------------------------------------------------------
+# PC program: files created by make in pc/
+# ----------------------------------------------------------------------
+pc/build/

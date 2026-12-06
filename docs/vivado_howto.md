@@ -1,8 +1,9 @@
 # Vivado in the lab: how to
 
 One script does the whole flow without the window:
-`scripts/run_gcsg.tcl`. Not run in Vivado yet: read the result
-lines carefully the first time.
+`scripts/run_gcsg.tcl`. On 5 Dec it ran in the Vivado window
+(`gcsg_all`, all PASS). This batch command is not run in Vivado
+yet: read the result lines carefully the first time.
 
 ## 1. Bring
 

@@ -10,9 +10,11 @@
 #         (or sim, synth, impl, bit, pics, program instead of all), or in
 #         the Tcl Console: source -notrace <repo>/scripts/run_gcsg.tcl
 # Note:   Written on 5 Dec 2026 for Vivado 2024.2; it ran there without a
-#         Tcl error on 5 Dec. The -tclargs run, the table, gcsg_all,
-#         gcsg_pics and gcsg_program came later and are not run in Vivado
-#         yet: each new Vivado command is marked UNTESTED.
+#         Tcl error on 5 Dec. Later on 5 Dec, in the window: gcsg_all ran
+#         to the end with the table, all PASS, and gcsg_pics wrote the
+#         schematic and the list. The -tclargs run (batch mode) and
+#         gcsg_program are not run in Vivado yet: each such command is
+#         marked UNTESTED.
 #         It changes nothing in src/, tb/ and constr/.
 #------------------------------------------------------------------------------
 
@@ -127,8 +129,9 @@ proc gcsg_report {name command} {
 }
 
 # Mode of Vivado: gui, tcl or batch, "unknown" when it cannot be read.
-# UNTESTED: rdi::mode is not in the Tcl reference (UG835), so both the
-# variable and the command are tried.
+# rdi::mode is not in the Tcl reference (UG835), so both the variable
+# and the command are tried. In the window on 5 Dec it gave gui.
+# UNTESTED: batch and tcl mode.
 proc gcsg_mode {} {
     if {[info exists ::rdi::mode]} {
         return $::rdi::mode
@@ -612,8 +615,9 @@ proc gcsg_all {} {
 # Pictures for the repo: needs the Vivado window
 #------------------------------------------------------------------------------
 
-# UNTESTED: synth_design -rtl, show_schematic, write_schematic, open_run
-# in the window, report_timing_summary -name. write_schematic -format svg
+# Ran in the window on 5 Dec: synth_design -rtl, show_schematic,
+# write_schematic as SVG; open_run impl_1 ran in gcsg_impl.
+# UNTESTED: report_timing_summary -name. write_schematic -format svg
 # may not be in an older Vivado, so PDF is tried when SVG fails.
 proc gcsg_pics {} {
     global gcsg

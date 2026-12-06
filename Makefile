@@ -1,0 +1,53 @@
+#------------------------------------------------------------------------------
+# Compiles the group top level of the GCSG project with nvc
+#
+# Build Targets:
+#      all             - compile every block, elaborate gcsg_top_e (default)
+#      tb_uart_top_br  - run the UART testbench of P. Princejot
+#      clean           - remove the nvc library
+#
+# Optional Switches:
+#      STD=2008     - VHDL standard for nvc (default 1993)
+#------------------------------------------------------------------------------
+
+# VHDL standard given to nvc
+STD = 1993
+
+# UART of P. Princejot, in his compile order (README.txt)
+UART = blocks/uart/uart_p.vhd \
+       blocks/uart/uart_baudrate_dual.vhd \
+       blocks/uart/uart_rx.vhd \
+       blocks/uart/uart_tx.vhd \
+       blocks/uart/uart_top_br.vhd
+
+# DataPath of A. Karki: each entity before its architecture, the top last
+DATAPATH = blocks/datapath/src/gpio_debounce_e.vhdl \
+           blocks/datapath/src/gpio_debounce_a.vhdl \
+           blocks/datapath/src/tof_control_fsm_e.vhdl \
+           blocks/datapath/src/tof_control_fsm_a.vhdl \
+           blocks/datapath/src/bcd_counter_e.vhdl \
+           blocks/datapath/src/bcd_counter_a.vhdl \
+           blocks/datapath/src/datapath_top_e.vhdl \
+           blocks/datapath/src/datapath_top_a.vhdl
+
+# Top: the package needs uart_p, so it comes after the UART
+TOP = src/gcsg_pkg.vhd \
+      src/rst_sync_e.vhd src/rst_sync_a.vhd \
+      src/gcsg_top_e.vhd src/gcsg_top_a.vhd
+
+.PHONY: all tb_uart_top_br clean
+
+# Compiles all files in order and builds the whole design, no simulation
+all:
+	@echo "== gcsg_top_e"
+	@nvc --std=$(STD) -a $(UART) $(DATAPATH) $(TOP) -e gcsg_top_e
+
+# The testbench of the UART block as it was delivered, it checks itself
+tb_uart_top_br:
+	@echo "== tb_uart_top_br_e"
+	@nvc --std=$(STD) -a $(UART) blocks/uart/tb_uart_top_br.vhd \
+	  -e tb_uart_top_br_e -r
+
+# work/ is the library folder nvc creates
+clean:
+	rm -rf work

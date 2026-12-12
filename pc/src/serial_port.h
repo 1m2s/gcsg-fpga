@@ -24,11 +24,12 @@
 /******************************************************************************
  Constants
 ******************************************************************************/
-/*
- * Baud rates of the FPGA, bit/s: 9600 after a reset, 19200 when bit 1 of
- * CTRL is '1' (ctrl_baud_bit_c in gcsg_pkg.vhd)
- */
+/** Baud rate of the FPGA after a reset, bit/s */
 constexpr uint32_t SERIAL_BAUD_RATE_RESET = 9600u;
+/**
+ * Baud rate of the FPGA when bit 1 of CTRL is '1' (ctrl_baud_bit_c in
+ * gcsg_pkg.vhd), bit/s
+ */
 constexpr uint32_t SERIAL_BAUD_RATE_FAST = 19200u;
 
 /******************************************************************************

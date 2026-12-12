@@ -22,7 +22,7 @@
 /******************************************************************************
  Constants
 ******************************************************************************/
-/*
+/**
  * Longest pendulum that is accepted, in metres. A pendulum of 3.98 m has a
  * period of 4 s. That is the timeout limit of the FPGA (timeout_bcd_c in
  * gcsg_pkg.vhd), so a longer pendulum gives only timeouts. The limit also

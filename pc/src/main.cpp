@@ -2,7 +2,7 @@
  * @file main.cpp
  * @brief PC program of the GCSG project: gravity from the pendulum periods
  *
- * Call: gcsg_pc <length in m> <port or file> [9600 or 19200]
+ * Call: `gcsg_pc <length in m> <port or file> [9600 or 19200]`
  *
  * The program checks its arguments, opens the input and reads it until its
  * end or until Ctrl+C. The line collector makes lines of the bytes, the
@@ -281,6 +281,20 @@ static run_status_t main_run(const program_args_t &args);
  * it.
  */
 
+/**
+ * @brief Check the arguments, set the length and read the input
+ *
+ * A wrong argument or a length that gravity_calc_init rejects ends the
+ * program with the usage text. Otherwise main_run opens the input, reads
+ * it until its end or until Ctrl+C and prints the summary.
+ *
+ * @param[in] argc  Number of entries in argv.
+ * @param[in] argv  The arguments as text, entry 0 is the program name.
+ *
+ * @return EXIT_SUCCESS: the input was read to its end or to Ctrl+C.
+ *         EXIT_FAILURE: an argument is wrong, the length is outside the
+ *         range, or the run on the input failed.
+ */
 int main(int argc, char *argv[])
 {
     int exit_code = EXIT_FAILURE;

@@ -1,7 +1,8 @@
 # Code coverage
 
-Which parts of each block the testbenches run. State of 5 Dec 2026,
-branch `top`, commit 8171c33, nvc 1.23.1.
+Which parts of each block the testbenches run. State of 6 Dec 2026,
+branch `top`, with the range check of the command decoder (commit
+dbc82a1), nvc 1.23.1.
 
 Run it with `make cover`. It prints this table and writes one report
 per testbench to `sim/cover/tb_<block>/index.html`.
@@ -12,7 +13,7 @@ Each testbench counts only its own block: `tb_per_meas` counts
 | Testbench | Statements | Branches | Expressions | FSM states |
 |---|---|---|---|---|
 | tb_baud_gen | 11 of 11 | 8 of 8 | 11 of 11 | - |
-| tb_cmd_dec | 89 of 89 | 82 of 82 | 163 of 172 | 8 of 8 |
+| tb_cmd_dec | 90 of 90 | 84 of 84 | 167 of 177 | 8 of 8 |
 | tb_gcsg_top | - | - | - | - |
 | tb_per_meas | 60 of 60 | 56 of 56 | 48 of 48 | 14 of 14 |
 | tb_reg_file | 20 of 20 | 9 of 9 | 11 of 12 | - |
@@ -25,7 +26,7 @@ Each testbench counts only its own block: `tb_per_meas` counts
 | tb_uart_tx | 57 of 57 | 60 of 60 | 85 of 85 | 10 of 10 |
 | tb_vga_image | 37 of 37 | 16 of 16 | 34 of 34 | - |
 | tb_vga_sync | 37 of 37 | 32 of 32 | 64 of 64 | - |
-| all | 497 of 497 | 439 of 439 | 655 of 665 | 58 of 58 |
+| all | 498 of 498 | 441 of 441 | 659 of 670 | 58 of 58 |
 
 - Statement: an assignment or an IF was run at least once.
 - Branch: an IF or a WHEN was taken at least once in each direction.
@@ -35,7 +36,7 @@ Each testbench counts only its own block: `tb_per_meas` counts
 - `tb_gcsg_top` and `tb_uart_top` have no numbers or one statement:
   these blocks only connect other blocks.
 
-## The 10 expression combinations that are not counted
+## The 11 expression combinations that are not counted
 
 | Block | Lines | Expression | Combination |
 |---|---|---|---|
@@ -47,9 +48,10 @@ Each testbench counts only its own block: `tb_per_meas` counts
 | cmd_dec | 197 to 200 | A to F OR a to f | left true, right false |
 | cmd_dec | 241 | W OR w | left true, right false |
 | cmd_dec | 244 | R OR r | left true, right false |
+| cmd_dec | 347 to 348 | `command_write_s = '1'` AND a bit above the stored bits of CTRL is set (range check) | left false, right true |
 | reg_file | 61 | `write_enable_i = '1' AND addr_i = reg_addr_ctrl_c` | left false, right true |
 
-All 10 are of two kinds: an AND whose left side is false, and an OR
+All 11 are of two kinds: an AND whose left side is false, and an OR
 whose left side is true. The left side already decides the result
 there, and nvc 1.23.1 does not count these two kinds. In a small test
 design that applies every combination they stay at 0 as well.

@@ -1,7 +1,8 @@
 # Requirements traceability
 
-Which test proves which requirement. State of 5 Dec 2026, branch
-`top`, commit 2924c7d.
+Which test proves which requirement. State of 7 Dec 2026, after the
+run on the board in the lab. The simulation tests are those of 5 Dec
+(commit 2924c7d), the lab pictures are in `docs/lab_results.md`.
 
 - Requirements: the 81 IDs of "Functional Requirements" of
   19 Oct 2026, the same list as chapter 1 of the specification.
@@ -16,8 +17,8 @@ Which test proves which requirement. State of 5 Dec 2026, branch
 |---|---|
 | tested | The named tests prove it in simulation. |
 | changed | Built in another form than the requirement or the specification says. The text must change in the final specification. |
-| board | Needs the real board or the lab. Not done yet. |
-| PC | Belongs to the C++ program. Not in this repo. |
+| lab | Shown on the real board in the lab on 7 Dec 2026. The note names the picture of `docs/lab_results.md`. |
+| PC | Proven by the tests of the C++ program in `pc/` (`make test`, 207 checks). |
 | review | Proven by reading the code or a table. |
 | done | Proven by a report or a tool run. |
 | open | A run is still missing. |
@@ -32,9 +33,9 @@ Which test proves which requirement. State of 5 Dec 2026, branch
 |---|---|
 | tested | 51 |
 | review | 3 |
-| done | 3 |
-| open | 2 |
-| board | 9 |
+| done | 5 |
+| open | 0 |
+| lab | 9 |
 | PC | 4 |
 | not built | 6 |
 | not met | 0 |
@@ -42,14 +43,18 @@ Which test proves which requirement. State of 5 Dec 2026, branch
 | dropped | 2 |
 | all | 81 |
 
-6 of the tested requirements are built in a changed form. 27 requirements
-have a board part that is still open.
+6 of the tested requirements are built in a changed form. 30 requirements
+have a lab part (the word lab in the status). All 30 were run on the
+board on 7 Dec. V01 and V06 are open in one point: the run in Vivado
+was on Windows, not on Linux. What was not
+measured there is said in the note of the row and at the end of
+`docs/lab_results.md`.
 
 ## General
 
 | ID | Requirement | Tests | Status | Note |
 |---|---|---|---|---|
-| G01 | Gravity from pendulum, FPGA and PC | tb_gcsg_top T3 | board, PC | Simulation shows the period on the line to the PC. The value of g needs the real pendulum and the PC program. |
+| G01 | Gravity from pendulum, FPGA and PC | tb_gcsg_top T3 | lab, PC | 7 Dec: g = 9.815 to 9.823 m/s2 with L = 2.763 m (pictures 01 to 14). Simulation shows the period on the line to the PC. |
 
 ## Sensor
 
@@ -57,9 +62,9 @@ have a board part that is still open.
 |---|---|---|---|---|
 | S01 | Sensor signal synchronized before use | - | review | Two flip-flops in `src/sens_in_a.vhd`, process `sync_p`. The requirement asks for a check in the code. |
 | S02 | State changes only after the debounce interval | tb_sens_in T2, T3, T4, T5 | tested | The test uses a limit of 10 clock periods; the real value is `deb_cycles_c` = 125 000 (1 ms). |
-| S03 | Each interruption gives exactly one blocked phase | tb_sens_in T5, T6<br>tb_gcsg_top T3 | tested, board | Real pendulum and Vivado logic analyzer are open. |
-| S04 | Photodiode output converted to a digital signal | - | board | The lab has a light barrier board. Its level and polarity are to be measured with the oscilloscope. |
-| S05 | Light gate detects the passages at the bottom | - | board | Oscilloscope. |
+| S03 | Each interruption gives exactly one blocked phase | tb_sens_in T5, T6<br>tb_gcsg_top T3 | tested, lab | 7 Dec: 136 and 48 periods of the real pendulum, all between 3.332 s and 3.334 s (pictures 11, 13). The Vivado logic analyzer was not used. |
+| S04 | Photodiode output converted to a digital signal | - | lab | 7 Dec: the light barrier board of the lab drives `sens_i`, the periods are measured (picture 01). Its level and polarity were not measured with the oscilloscope. |
+| S05 | Light gate detects the passages at the bottom | - | lab | 7 Dec: as S04. No oscilloscope picture of the sensor signal. |
 
 ## Pendulum measurement
 
@@ -70,47 +75,47 @@ have a board part that is still open.
 | P03 | No period before a full period was seen | tb_per_meas T1, T2, T4, T6 | tested |  |
 | P04 | Timeout when no period ends within the maximum | tb_per_meas T5, T7, T8, T9<br>tb_gcsg_top T3 | tested, changed | T8: a period that is exactly the limit is reported as valid. The specification says it is a timeout. |
 | P05 | A longer interval is never a valid shorter period | tb_per_meas T5, T7, T9 | tested |  |
-| P06 | Periods sent to the PC | tb_tx_seq T2<br>tb_gcsg_top T3 | tested, board | External logic analyzer is open. |
+| P06 | Periods sent to the PC | tb_tx_seq T2<br>tb_gcsg_top T3 | tested, lab | 7 Dec: the periods arrive at the PC (picture 01). No external logic analyzer was used. |
 | P07 | Period reports resume after a timeout | tb_per_meas T6<br>tb_tx_seq T5 | tested |  |
-| P08 | Timeouts sent to the PC | tb_tx_seq T5<br>tb_gcsg_top T3 | tested, board | External logic analyzer is open. |
+| P08 | Timeouts sent to the PC | tb_tx_seq T5<br>tb_gcsg_top T3 | tested, lab | 7 Dec: the PC program counts 1 timeout in the first run (picture 11). No external logic analyzer was used. |
 
 ## PC software
 
 | ID | Requirement | Tests | Status | Note |
 |---|---|---|---|---|
-| PC01 | PC software in C++ | - | PC | The program is not in this repo. |
-| PC02 | g from L and T | - | PC |  |
-| PC03 | Timeouts not used for g | - | PC |  |
-| PC04 | g shown in m/s2 | - | PC |  |
+| PC01 | PC software in C++ | `make test` | PC | Folder `pc/`, C++17, built with `make`. Manual: `docs/GCSG_pc_manual.pdf`. |
+| PC02 | g from L and T | test_gravity_calc T2, T4, T6 | PC, lab | 7 Dec: g from L = 2.763 m and the measured T (picture 01). |
+| PC03 | Timeouts not used for g | test_gravity_calc T3 | PC | A timeout deletes the stored periods. |
+| PC04 | g shown in m/s2 | - | PC, lab | 7 Dec: lines `T = 3.332862 s, g = 9.820 m/s2` (picture 01). |
 
 ## UART
 
 | ID | Requirement | Tests | Status | Note |
 |---|---|---|---|---|
-| U01 | Receiver at 9600 or 19200 baud | tb_baud_gen T3, T4, T5, T6<br>tb_uart_rx T2, T7<br>tb_uart_top T2, T4<br>tb_gcsg_top T4, T5 | tested, changed, board | The rate is a bit of CTRL, not a generic as in the specification. |
-| U02 | Receiver decodes 8 data bits | tb_uart_rx T2, T3 | tested, board | Two bytes, x"57" and x"A8": together every bit is read as '0' and as '1'. The specification planned all 256 values. |
-| U03 | Receiver: no parity bit | tb_uart_rx T2, T3 | tested, board |  |
-| U04 | Receiver: one stop bit | tb_uart_rx T2, T3 | tested, board |  |
+| U01 | Receiver at 9600 or 19200 baud | tb_baud_gen T3, T4, T5, T6<br>tb_uart_rx T2, T7<br>tb_uart_top T2, T4<br>tb_gcsg_top T4, T5 | tested, changed, lab | The rate is a bit of CTRL, not a generic as in the specification. 7 Dec: commands are answered at 9600 baud (pictures 01, 05) and at 19200 baud (picture 12). |
+| U02 | Receiver decodes 8 data bits | tb_uart_rx T2, T3 | tested, lab | Two bytes, x"57" and x"A8": together every bit is read as '0' and as '1'. The specification planned all 256 values. 7 Dec: every command in the pictures is read correctly. |
+| U03 | Receiver: no parity bit | tb_uart_rx T2, T3 | tested, lab | 7 Dec: the PC side is set to 8N1. |
+| U04 | Receiver: one stop bit | tb_uart_rx T2, T3 | tested, lab | 7 Dec: as U03. |
 | U05 | Frame with a wrong stop bit is discarded | tb_uart_rx T4 | tested | No valid pulse. There is no error output as in the specification (`frameErr_o`). |
-| U06 | PC can tell the message types apart | tb_tx_seq T2, T3, T4, T5 | tested, PC | FPGA side: first letter P, R, E, T, W. The PC side is open. |
-| U07 | A message is sent completely before the next | tb_tx_seq T2, T5<br>tb_gcsg_top T3 | tested, board |  |
-| U08 | Transmitter at 9600 or 19200 baud | tb_uart_tx T2, T6<br>tb_gcsg_top T3, T4 | tested, changed, board | As U01. The reply to a baud write comes at the new rate (tb_gcsg_top T4). |
-| U09 | Transmitter sends 8 data bits | tb_uart_tx T2, T3 | tested, board |  |
-| U10 | Transmitter: no parity bit | tb_uart_tx T2 | tested, board |  |
-| U11 | Transmitter: one stop bit | tb_uart_tx T2, T3 | tested, board |  |
+| U06 | PC can tell the message types apart | tb_tx_seq T2, T3, T4, T5 | tested, PC, lab | FPGA side: first letter P, R, E, T, W. PC side: `pc/test/test_message_parser.cpp`. 7 Dec: periods, replies R and W and errors are told apart (pictures 01, 05, 12). |
+| U07 | A message is sent completely before the next | tb_tx_seq T2, T5<br>tb_gcsg_top T3 | tested, lab | 7 Dec: 0 ignored lines in both runs, replies come between the periods (pictures 11, 13). |
+| U08 | Transmitter at 9600 or 19200 baud | tb_uart_tx T2, T6<br>tb_gcsg_top T3, T4 | tested, changed, lab | As U01. The reply to a baud write comes at the new rate (tb_gcsg_top T4). 7 Dec: periods at 9600 and at 19200 baud (pictures 11, 13). |
+| U09 | Transmitter sends 8 data bits | tb_uart_tx T2, T3 | tested, lab | 7 Dec: the PC program reads every message, 0 ignored lines (pictures 11, 13). |
+| U10 | Transmitter: no parity bit | tb_uart_tx T2 | tested, lab | 7 Dec: the PC port is 8N1 (`pc/src/serial_port.cpp`). |
+| U11 | Transmitter: one stop bit | tb_uart_tx T2, T3 | tested, lab | 7 Dec: as U10. |
 
 ## Commands
 
 | ID | Requirement | Tests | Status | Note |
 |---|---|---|---|---|
-| C01 | Registers writable from a terminal | tb_cmd_dec T2, T3<br>tb_gcsg_top T4, T6 | tested, board | The requirement asks for a PC serial terminal. |
-| C02 | Registers readable from a terminal | tb_cmd_dec T3, T10<br>tb_gcsg_top T5 | tested, board |  |
+| C01 | Registers writable from a terminal | tb_cmd_dec T2, T3<br>tb_gcsg_top T4, T6 | tested, lab | 7 Dec: `W0104`, `W0108`, `W010C`, `W0100`, `W0102` sent with `printf` from a terminal of the lab PC (pictures 05, 09, 11). |
+| C02 | Registers readable from a terminal | tb_cmd_dec T3, T10<br>tb_gcsg_top T5 | tested, lab | 7 Dec: `R00` gives `0x47` (picture 01). |
 | C03 | Setting changes only after the whole command is checked | tb_cmd_dec T2, T7 | tested |  |
 | C04 | Value out of range is rejected, not cut | tb_cmd_dec T12, T13 | tested | CTRL is the only register that can be written, its range is x"00" to x"0F". A write with one of the bits 7 to 4 set gets E5 and nothing is written: W0110, W0180, W01A9 (T12). W00A9 gets E6, read only is checked before the range (T13). |
 | C05 | Rejected command changes no setting | tb_cmd_dec T4, T5, T6, T8, T12<br>tb_gcsg_top T7 | tested |  |
 | C06 | Unknown commands rejected | tb_cmd_dec T5, T7, T8 | tested | E1 for an unknown letter, E4 for an unknown address. |
 | C07 | Valid command after a rejected one works | tb_cmd_dec T9, T10, T12 | tested |  |
-| C08 | Success or error reply to each command | tb_cmd_dec T2<br>tb_tx_seq T3, T4, T5<br>tb_gcsg_top T4, T5, T6, T7 | tested, board | The requirement asks for a PC serial terminal. |
+| C08 | Success or error reply to each command | tb_cmd_dec T2<br>tb_tx_seq T3, T4, T5<br>tb_gcsg_top T4, T5, T6, T7 | tested, lab | 7 Dec: replies R, W and E on the PC (pictures 01, 05, 12). |
 | C09 | Malformed commands rejected | tb_cmd_dec T5, T6, T11 | tested |  |
 | C10 | Over-long commands rejected | tb_cmd_dec T4 | tested |  |
 
@@ -153,11 +158,11 @@ have a board part that is still open.
 
 | ID | Requirement | Tests | Status | Note |
 |---|---|---|---|---|
-| VG01 | Sine shown on a VGA monitor | tb_vga_image T2, T3, T4, T5, T8, T9<br>tb_gcsg_top T5, T8 | tested, changed, board | The picture is drawn from the sine table and stands still. The specification has a memory of the last 640 samples. The monitor test is open. |
-| VG02 | HSYNC with the timing of 640 x 480 | tb_vga_sync T3, T4, T8<br>tb_gcsg_top T2, T5 | tested, board | Oscilloscope is open. |
+| VG01 | Sine shown on a VGA monitor | tb_vga_image T2, T3, T4, T5, T8, T9<br>tb_gcsg_top T5, T8 | tested, changed, lab | The picture is drawn from the sine table and stands still. The specification has a memory of the last 640 samples. 7 Dec: monitor at the four settings of frequency and amplitude (pictures 02, 04, 07, 16). |
+| VG02 | HSYNC with the timing of 640 x 480 | tb_vga_sync T3, T4, T8<br>tb_gcsg_top T2, T5 | tested, lab | 7 Dec: the monitor shows a picture that stands still (picture 02). HSYNC was not measured with the oscilloscope. |
 | VG03 | Black outside the visible area | tb_vga_sync T2, T5<br>tb_vga_image T6, T7 | tested |  |
 | VG04 | Display keeps updating without sine values on the UART | tb_gcsg_top T8 | tested | The picture does not use the UART at all. |
-| VG05 | VSYNC with the timing of 640 x 480 | tb_vga_sync T6, T7, T8<br>tb_gcsg_top T5, T8 | tested, board | Oscilloscope is open. |
+| VG05 | VSYNC with the timing of 640 x 480 | tb_vga_sync T6, T7, T8<br>tb_gcsg_top T5, T8 | tested, lab | 7 Dec: as VG02. VSYNC was not measured with the oscilloscope. |
 
 ## Optional extension
 
@@ -169,22 +174,22 @@ have a board part that is still open.
 
 | ID | Requirement | Tests | Status | Note |
 |---|---|---|---|---|
-| V01 | Simulated in Vivado on Linux | - | done | 2 Dec: 14 of 14 testbenches, 2039 checks (`docs/vivado_results.md`). Sign-off is on 14 Dec. |
+| V01 | Simulated in Vivado on Linux | - | done, open | 5 Dec: 14 of 14 testbenches, 2084 checks, Vivado 2024.2 on a Windows laptop (`docs/vivado_results.md`). The lab PC has Ubuntu and Vivado 2024.2 (picture 15); the table of a run there is not in the repo. Sign-off is on 14 Dec. |
 | V02 | Testbenches check themselves with assertions | - | review | Every check is one assertion with a counter. Each testbench ends with "Everything is fine: N checks passed". |
 | V03 | Boundary values are tested | tb_sens_in T3, T4<br>tb_per_meas T7, T8, T9<br>tb_cmd_dec T4, T6, T12<br>tb_uart_rx T3, T5 | tested |  |
 | V04 | UART input to sine values, blocks connected | tb_gcsg_top T4, T6 | tested |  |
 | V05 | All testbenches rerun after every correction | - | done | `make` runs all 14. GitHub runs them at every push (`.github/workflows/ci.yml`). |
-| V06 | Synthesized with Vivado on Linux | - | done | 2 Dec: 0 errors, 0 latches. To be run again with the pin file. |
-| V07 | Setup timing met | - | open | 2 Dec: WNS +0.304 ns, without the pins. The run with `constr/gcsg.xdc` is open. |
-| V08 | UART reception checked on the board | - | board |  |
-| V09 | FPGA programmed through JTAG | - | board |  |
-| V10 | Internal signals visible on the running board | - | board | Optional. The design has test pins instead: `baud_tick_o` and `sine_value_o`. |
+| V06 | Synthesized with Vivado on Linux | - | done, open | 5 Dec: 0 errors, 0 latches, with the pin file, on the Windows laptop. Linux: as V01. |
+| V07 | Setup timing met | - | done | 5 Dec: WNS +0.469 ns with `constr/gcsg.xdc` (`docs/vivado_results.md`). |
+| V08 | UART reception checked on the board | - | lab | 7 Dec: commands at 9600 and 19200 baud are answered (pictures 01, 12, 14). |
+| V09 | FPGA programmed through JTAG | - | lab | 7 Dec: `Programmed: xc7z010_1` in the Hardware Manager of the lab PC (picture 15). |
+| V10 | Internal signals visible on the running board | - | lab | Optional. The design has test pins instead: `baud_tick_o` and `sine_value_o`. 7 Dec: bit 7 and bit 6 of `sine_value_o` on the oscilloscope (pictures 03, 06, 08, 10). |
 | V13 | Simultaneous events are tested | tb_reg_file T6<br>tb_per_meas T7, T9<br>tb_tx_seq T5, T6<br>tb_baud_gen T7<br>tb_uart_tx T4 | tested |  |
-| V14 | Sensor signal checked on the board | - | board |  |
-| V15 | VGA output checked on the board | - | board |  |
+| V14 | Sensor signal checked on the board | - | lab | 7 Dec: as S04. |
+| V15 | VGA output checked on the board | - | lab | 7 Dec: pictures 02, 04, 07, 16. |
 | V16 | UART input to the displayed sine, blocks connected | tb_gcsg_top T5, T8 | tested |  |
-| V17 | Hold timing met | - | open | 2 Dec: WHS +0.139 ns. As V07. |
-| V18 | UART transmission checked on the board | - | board |  |
+| V17 | Hold timing met | - | done | 5 Dec: WHS +0.122 ns. As V07. |
+| V18 | UART transmission checked on the board | - | lab | 7 Dec: periods and replies at 9600 and 19200 baud (pictures 11, 13). |
 
 ## Tests that no requirement names
 

@@ -1,0 +1,10 @@
+# Short PDF, design only: doxygen Doxyfile.short
+@INCLUDE               = Doxyfile
+INPUT                  = docs/mainpage.md src
+OUTPUT_DIRECTORY       = docs/doxygen/short
+GENERATE_HTML          = NO
+SOURCE_BROWSER         = NO
+VERBATIM_HEADERS       = NO
+SHOW_FILES             = NO
+COMPACT_LATEX          = YES
+LAYOUT_FILE            = docs/DoxygenLayout_short.xml

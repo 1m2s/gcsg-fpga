@@ -50,3 +50,21 @@ Read-only registers of the Registers block (`ro_regs_i`):
 
 The top level has only component instances. It has no logic and no
 signal assignment.
+
+## 3. Testbench
+
+`tb/tb_gcsg_top.vhd` checks the wiring of the top level at the pins
+(`make tb_gcsg_top`). The PC sends commands at `rx_i` and reads the
+replies at `tx_o`, the pendulum is played at `sensor_i`.
+
+| Test | Path |
+|---|---|
+| T1, T2 | reset and start of all blocks, `test_o` |
+| T3 | write and read back: UART, Registers, UART |
+| T4 | period registers: DataPath, Registers, UART |
+| T5 | rejected write: `err_o` |
+| T6 | reset in a run: UART, Registers, DataPath |
+
+Not in the top level today, so not tested: STATUS and SINE_SAMPLE
+(constant 0), the baud rate bit (9600 baud only), `latch_o` and
+`rw_regs_o` (open).

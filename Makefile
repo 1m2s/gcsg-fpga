@@ -3,6 +3,7 @@
 #
 # Build Targets:
 #      all             - compile every block, elaborate gcsg_top_e (default)
+#      tb_gcsg_top     - run the testbench of the group top level
 #      tb_uart_top_br  - run the UART testbench of P. Princejot
 #      regblock_tb     - run the Registers testbench of S. Puthur Jose
 #      clean           - remove the nvc library
@@ -46,13 +47,24 @@ TOP = src/gcsg_pkg.vhd \
       src/rst_sync_e.vhd src/rst_sync_a.vhd \
       src/gcsg_top_e.vhd src/gcsg_top_a.vhd
 
-.PHONY: all tb_uart_top_br regblock_tb clean
+# Log of the last run of tb_gcsg_top, searched for the success line
+LOG = run.log
+
+.PHONY: all tb_gcsg_top tb_uart_top_br regblock_tb clean
 
 # Compiles all files in order and builds the whole design, no simulation
 all:
 	@echo "== gcsg_top_e"
 	@nvc --std=$(STD) -a $(UART) $(DATAPATH) $(REGISTERS) $(TOP) \
 	  -e gcsg_top_e
+
+# Compiles all files and the testbench of the top level, runs it, needs
+# the success line
+tb_gcsg_top:
+	@echo "== tb_gcsg_top_e"
+	@nvc --std=$(STD) -a $(UART) $(DATAPATH) $(REGISTERS) $(TOP) \
+	  tb/tb_gcsg_top.vhd -e tb_gcsg_top_e -r 2>&1 | tee $(LOG)
+	@grep -q "Everything is fine" $(LOG)
 
 # The testbench of the UART block as it was delivered, it checks itself
 tb_uart_top_br:
@@ -68,4 +80,4 @@ regblock_tb:
 
 # work/ is the library folder nvc creates
 clean:
-	rm -rf work
+	rm -rf work $(LOG)

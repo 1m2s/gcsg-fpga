@@ -1,5 +1,5 @@
 --! @file  gcsg_pkg.vhd
---! @brief  Constants, types and components of the group top level
+--! @brief  Constants, types and components of the integrated group design
 --! @author  M.Sellami
 --------------------------------------------------------------------------
 
@@ -9,7 +9,7 @@ LIBRARY work;
   USE work.uart_p.ALL;
   USE work.regpkg_p.ALL;
 
---! @brief Constants, types and components of the group top level
+--! @brief Constants, types and components of the integrated group design
 PACKAGE gcsg_pkg IS
 
   ------------------------------------------------------------------------
@@ -22,6 +22,57 @@ PACKAGE gcsg_pkg IS
   CONSTANT per_width_c : positive := bcd_digit_count_c * bcd_digit_width_c;
   --
   CONSTANT register_width_c : positive := 8; --! bits of one register
+  CONSTANT sine_width_c : positive := 8; --! bits of one sine value
+  CONSTANT sine_samples_c : positive := 32; --! samples in one sine period
+  --
+  --! clock periods per sample at 1 kHz: 125 MHz / (32 * 1 kHz), rounded
+  CONSTANT sample_div_1khz_c : positive := 3906;
+  --! clock periods per sample at 2 kHz: 125 MHz / (32 * 2 kHz), rounded
+  CONSTANT sample_div_2khz_c : positive := 1953;
+  CONSTANT vga_pixel_div_c : positive := 5; --! clock periods per pixel
+  -- one line: visible part, front porch, HSYNC pulse, back porch in pixels
+  CONSTANT vga_line_visible_c : positive := 640; --! visible pixels
+  CONSTANT vga_line_front_c : positive := 16; --! pixels of the front porch
+  CONSTANT vga_line_sync_c : positive := 96; --! pixels of the HSYNC pulse
+  CONSTANT vga_line_back_c : positive := 48; --! pixels of the back porch
+  --
+  --! pixels of one line, 800
+  CONSTANT vga_line_total_c : positive := vga_line_visible_c +
+    vga_line_front_c + vga_line_sync_c + vga_line_back_c;
+  --! first pixel of the HSYNC pulse, 656
+  CONSTANT vga_line_sync_first_c : positive :=
+    vga_line_visible_c + vga_line_front_c;
+  --! last pixel of the HSYNC pulse, 751
+  CONSTANT vga_line_sync_last_c : positive :=
+    vga_line_sync_first_c + vga_line_sync_c - 1;
+  -- one frame: visible part, front porch, VSYNC pulse, back porch in lines
+  CONSTANT vga_frame_visible_c : positive := 480; --! visible lines
+  CONSTANT vga_frame_front_c : positive := 10; --! lines of the front porch
+  CONSTANT vga_frame_sync_c : positive := 2; --! lines of the VSYNC pulse
+  CONSTANT vga_frame_back_c : positive := 33; --! lines of the back porch
+  --
+  --! lines of one frame, 525
+  CONSTANT vga_frame_total_c : positive := vga_frame_visible_c +
+    vga_frame_front_c + vga_frame_sync_c + vga_frame_back_c;
+  --! first line of the VSYNC pulse, 490
+  CONSTANT vga_frame_sync_first_c : positive :=
+    vga_frame_visible_c + vga_frame_front_c;
+  --! last line of the VSYNC pulse, 491
+  CONSTANT vga_frame_sync_last_c : positive :=
+    vga_frame_sync_first_c + vga_frame_sync_c - 1;
+  CONSTANT vga_red_width_c : positive := 5; --! bits of red on the board
+  CONSTANT vga_green_width_c : positive := 6; --! bits of green on the board
+  CONSTANT vga_blue_width_c : positive := 5; --! bits of blue on the board
+  CONSTANT vga_count_width_c : positive := 10; --! bits of the pixel count
+  CONSTANT sine_index_width_c : positive := 5; --! bits of a table place
+  --
+  --! 1 kHz: one table value is 2**3 = 8 pixels wide, a period 256 pixels
+  CONSTANT vga_step_shift_1khz_c : natural := 3;
+  --! 2 kHz: one table value is 2**2 = 4 pixels wide, a period 128 pixels
+  CONSTANT vga_step_shift_2khz_c : natural := 2;
+  CONSTANT vga_axis_line_c : positive := 240; --! line of the axis, the middle
+  CONSTANT sine_middle_full_c : positive := 128; --! middle value, full
+  CONSTANT sine_middle_half_c : positive := 64; --! middle value, half
 
   ------------------------------------------------------------------------
   -- Types
@@ -45,6 +96,23 @@ PACKAGE gcsg_pkg IS
   SUBTYPE period_byte_3_range_t IS natural
     RANGE 4 * register_width_c - 1 DOWNTO 3 * register_width_c;
 
+  --! @brief The read/write registers of the Registers block, 0x0 first
+  SUBTYPE register_values_t IS rw_array_t;
+  --! @brief One sine value, unsigned, 0 to 255
+  SUBTYPE sine_value_t IS std_logic_vector(sine_width_c - 1 DOWNTO 0);
+  --! @brief The sine values of one period, sample 0 first
+  TYPE sine_table_t IS ARRAY (0 TO sine_samples_c - 1) OF sine_value_t;
+  --! @brief Pixel in a line, 0 to 799, the pixels 0 to 639 are visible
+  SUBTYPE vga_pixel_count_t IS integer RANGE 0 TO vga_line_total_c - 1;
+  --! @brief Line in a frame, 0 to 524, the lines 0 to 479 are visible
+  SUBTYPE vga_line_count_t IS integer RANGE 0 TO vga_frame_total_c - 1;
+  --! @brief Red value of one pixel
+  SUBTYPE vga_red_t IS std_logic_vector(vga_red_width_c - 1 DOWNTO 0);
+  --! @brief Green value of one pixel
+  SUBTYPE vga_green_t IS std_logic_vector(vga_green_width_c - 1 DOWNTO 0);
+  --! @brief Blue value of one pixel
+  SUBTYPE vga_blue_t IS std_logic_vector(vga_blue_width_c - 1 DOWNTO 0);
+
   -- place of each read-only register in ro_regs_i of the Registers block:
   -- place 0 is the address 0x8, place 7 is the address 0xF
   CONSTANT ro_place_status_c : natural := 0; --! 0x8 STATUS
@@ -56,10 +124,29 @@ PACKAGE gcsg_pkg IS
   CONSTANT ro_place_reserved_e_c : natural := 6; --! 0xE reserved
   CONSTANT ro_place_reserved_f_c : natural := 7; --! 0xF reserved
 
-  -- values for the inputs whose source block is not here yet
-  CONSTANT baud_select_9600_c : std_logic := '0'; --! reg_bit_i: 9600 baud
+  -- CTRL is the read/write register at the address 0x0, the next three
+  -- constants are bit numbers in it
+  CONSTANT register_place_ctrl_c : natural := 0; --! 0x0 CTRL
+  CONSTANT ctrl_baud_bit_c : natural := 1; --! '0' = 9600, '1' = 19200 baud
+  CONSTANT ctrl_frequency_bit_c : natural := 2; --! '0' = 1 kHz, '1' = 2 kHz
+  CONSTANT ctrl_amplitude_bit_c : natural := 3; --! '0' = full, '1' = half
+  --
+  --! bit number in STATUS: '1' = the period registers hold a period
+  CONSTANT status_valid_bit_c : natural := 1;
   --! read-only register without a source: 0
   CONSTANT ro_value_none_c : register_byte_t := (OTHERS => '0');
+  -- the sine table needs sine_table_t
+  --! value of sample k: round(128 + 127 * sin(2 * pi * k / 32))
+  CONSTANT sine_table_c : sine_table_t := (
+    x"80", x"99", x"B1", x"C7", x"DA", x"EA", x"F5", x"FD", -- samples 0 to 7
+    x"FF", x"FD", x"F5", x"EA", x"DA", x"C7", x"B1", x"99", -- 8 to 15
+    x"80", x"67", x"4F", x"39", x"26", x"16", x"0B", x"03", -- 16 to 23
+    x"01", x"03", x"0B", x"16", x"26", x"39", x"4F", x"67" -- 24 to 31
+  );
+  -- the colours of the axis need the colour types: a dark grey
+  CONSTANT vga_axis_red_c : vga_red_t := "01000"; --! red of the axis
+  CONSTANT vga_axis_green_c : vga_green_t := "010000"; --! green of the axis
+  CONSTANT vga_axis_blue_c : vga_blue_t := "01000"; --! blue of the axis
 
   ------------------------------------------------------------------------
   -- Components
@@ -81,6 +168,17 @@ PACKAGE gcsg_pkg IS
       latch_o : OUT std_logic --! one pulse: period_o is one whole period
     );
   END COMPONENT datapath_top;
+
+  COMPONENT per_hold_e IS
+    PORT(
+      clk_i : IN std_logic; --! 125 MHz clock
+      rst_i : IN std_logic; --! asynchronous reset, high active
+      period_i : IN period_t; --! running count of the DataPath, BCD
+      latch_i : IN std_logic; --! one pulse: period_i is one whole period
+      period_o : OUT period_t; --! last whole period, BCD
+      status_o : OUT register_byte_t --! value of the register STATUS
+    );
+  END COMPONENT per_hold_e;
 
   COMPONENT uart_top_br_e IS
     PORT(
@@ -113,6 +211,43 @@ PACKAGE gcsg_pkg IS
     );
   END COMPONENT regblock_e;
 
+  COMPONENT sine_gen_e IS
+    PORT(
+      clk_i : IN std_logic; -- 125 MHz clock
+      rst_i : IN std_logic; -- asynchronous reset, high active
+      frequency_select_i : IN std_logic; -- '0' = 1 kHz, '1' = 2 kHz
+      amplitude_select_i : IN std_logic; -- '0' = full, '1' = half
+      sine_value_o : OUT sine_value_t -- sine value of the sample now
+    );
+  END COMPONENT sine_gen_e;
+
+  COMPONENT vga_sync_e IS
+    PORT(
+      clk_i : IN std_logic; -- 125 MHz clock
+      rst_i : IN std_logic; -- asynchronous reset, high active
+      hsync_n_o : OUT std_logic; -- horizontal sync, low active
+      vsync_n_o : OUT std_logic; -- vertical sync, low active
+      black_o : OUT std_logic; -- '1': the pixel now is not visible
+      line_count_o : OUT vga_line_count_t; -- line now in the frame
+      pixel_count_o : OUT vga_pixel_count_t -- pixel now in the line
+    );
+  END COMPONENT vga_sync_e;
+
+  COMPONENT vga_image_e IS
+    PORT(
+      clk_i : IN std_logic; -- 125 MHz clock
+      rst_i : IN std_logic; -- asynchronous reset, high active
+      line_count_i : IN vga_line_count_t; -- line now in the frame
+      pixel_count_i : IN vga_pixel_count_t; -- pixel now in the line
+      black_i : IN std_logic; -- '1': the pixel now is not visible
+      frequency_select_i : IN std_logic; -- '0' = 1 kHz, '1' = 2 kHz
+      amplitude_select_i : IN std_logic; -- '0' = full, '1' = half
+      red_o : OUT vga_red_t; -- red value of the pixel
+      green_o : OUT vga_green_t; -- green value of the pixel
+      blue_o : OUT vga_blue_t -- blue value of the pixel
+    );
+  END COMPONENT vga_image_e;
+
   COMPONENT gcsg_top_e IS
     PORT(
       clk_i : IN std_logic; --! 125 MHz clock
@@ -121,7 +256,13 @@ PACKAGE gcsg_pkg IS
       rx_i : IN std_logic; --! serial line from the PC, asynchronous
       tx_o : OUT std_logic; --! serial line to the PC, '1' when idle
       test_o : OUT std_logic; --! test monitor of the UART, for the scope
-      err_o : OUT std_logic --! one pulse: invalid command to Registers
+      err_o : OUT std_logic; --! one pulse: invalid command to Registers
+      sine_value_o : OUT sine_value_t; --! sine value of the sample now
+      hsync_n_o : OUT std_logic; --! horizontal sync, low active
+      vsync_n_o : OUT std_logic; --! vertical sync, low active
+      red_o : OUT vga_red_t; --! red value of the pixel
+      green_o : OUT vga_green_t; --! green value of the pixel
+      blue_o : OUT vga_blue_t --! blue value of the pixel
     );
   END COMPONENT gcsg_top_e;
 

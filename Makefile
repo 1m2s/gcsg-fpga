@@ -1,12 +1,12 @@
 #------------------------------------------------------------------------------
-# Compiles the group top level of the GCSG project with nvc
+# Runs the VHDL testbenches of the integrated group design with nvc
 #
 # Build Targets:
-#      all             - compile every block, elaborate gcsg_top_e (default)
-#      tb_gcsg_top     - run the testbench of the group top level
+#      all             - run every testbench in tb/ (default)
+#      tb_<block>      - run one testbench, e.g. make tb_gcsg_top
 #      tb_uart_top_br  - run the UART testbench of P. Princejot
 #      regblock_tb     - run the Registers testbench of S. Puthur Jose
-#      clean           - remove the nvc library
+#      clean           - remove the nvc library and the log
 #
 # Optional Switches:
 #      STD=2008     - VHDL standard for nvc (default 1993)
@@ -41,29 +41,27 @@ REGISTERS = blocks/registers/src/regpkg_p.vhd \
             blocks/registers/src/regblock_e.vhd \
             blocks/registers/src/regblock_a.vhd
 
-# Top: the package needs uart_p and regpkg_p, so it comes after the UART
-# and the Registers
-TOP = src/gcsg_pkg.vhd \
-      src/rst_sync_e.vhd src/rst_sync_a.vhd \
-      src/gcsg_top_e.vhd src/gcsg_top_a.vhd
+# Own files in src/: package, entities, architectures. The package needs
+# uart_p and regpkg_p, so it comes after the UART and the Registers
+PKG = src/gcsg_pkg.vhd
+ENT = $(wildcard src/*_e.vhd)
+ARCH = $(wildcard src/*_a.vhd)
 
-# Log of the last run of tb_gcsg_top, searched for the success line
+# One target per file tb/tb_<block>.vhd, so a new testbench needs no edit here
+TBS = $(basename $(notdir $(wildcard tb/tb_*.vhd)))
+
+# Log of the last run, searched for the success line
 LOG = run.log
 
-.PHONY: all tb_gcsg_top tb_uart_top_br regblock_tb clean
+.PHONY: all tb_uart_top_br regblock_tb clean $(TBS)
 
-# Compiles all files in order and builds the whole design, no simulation
-all:
-	@echo "== gcsg_top_e"
-	@nvc --std=$(STD) -a $(UART) $(DATAPATH) $(REGISTERS) $(TOP) \
-	  -e gcsg_top_e
+all: $(TBS)
 
-# Compiles all files and the testbench of the top level, runs it, needs
-# the success line
-tb_gcsg_top:
-	@echo "== tb_gcsg_top_e"
-	@nvc --std=$(STD) -a $(UART) $(DATAPATH) $(REGISTERS) $(TOP) \
-	  tb/tb_gcsg_top.vhd -e tb_gcsg_top_e -r 2>&1 | tee $(LOG)
+# Compiles all blocks and one testbench, runs it, needs the success line
+$(TBS):
+	@echo "== $@_e"
+	@nvc --std=$(STD) -a $(UART) $(DATAPATH) $(REGISTERS) $(PKG) $(ENT) \
+	  $(ARCH) tb/$@.vhd -e $@_e -r 2>&1 | tee $(LOG)
 	@grep -q "Everything is fine" $(LOG)
 
 # The testbench of the UART block as it was delivered, it checks itself

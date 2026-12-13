@@ -1,5 +1,5 @@
 --! @file  gcsg_top_e.vhd
---! @brief  Entity of the group top level
+--! @brief  Entity of the integrated group design
 --! @author  M.Sellami
 --------------------------------------------------------------------------
 
@@ -8,8 +8,7 @@ LIBRARY ieee;
 LIBRARY work;
   USE work.gcsg_pkg.ALL;
 
---! @brief The blocks of the group, connected: pendulum, UART and
---!        Registers so far
+--! @brief The whole system: pendulum, UART, Registers, sine and VGA
 ENTITY gcsg_top_e IS
   PORT(
     clk_i : IN std_logic; --! 125 MHz clock
@@ -18,6 +17,12 @@ ENTITY gcsg_top_e IS
     rx_i : IN std_logic; --! serial line from the PC, asynchronous
     tx_o : OUT std_logic; --! serial line to the PC, '1' when idle
     test_o : OUT std_logic; --! test monitor of the UART, for the scope
-    err_o : OUT std_logic --! one pulse: invalid command to Registers
+    err_o : OUT std_logic; --! one pulse: invalid command to Registers
+    sine_value_o : OUT sine_value_t; --! sine value of the sample now
+    hsync_n_o : OUT std_logic; --! horizontal sync, low active
+    vsync_n_o : OUT std_logic; --! vertical sync, low active
+    red_o : OUT vga_red_t; --! red value of the pixel
+    green_o : OUT vga_green_t; --! green value of the pixel
+    blue_o : OUT vga_blue_t --! blue value of the pixel
   );
 END gcsg_top_e;

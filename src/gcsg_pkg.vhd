@@ -33,7 +33,7 @@ PACKAGE gcsg_pkg IS
   CONSTANT reg_addr_width_c : positive := 8; --! bits of a register address
   CONSTANT ctrl_bit_count_c : positive := 4; --! bits of CTRL that are stored
   -- the next four constants are bit numbers in CTRL
-  CONSTANT ctrl_stream_bit_c : natural := 0; --! '1' = sine values to the PC
+  CONSTANT ctrl_stream_bit_c : natural := 0; --! stored, not used
   CONSTANT ctrl_baud_bit_c : natural := 1; --! '0' = 9600, '1' = 19200 baud
   CONSTANT ctrl_frequency_bit_c : natural := 2; --! '0' = 1 kHz, '1' = 2 kHz
   CONSTANT ctrl_amplitude_bit_c : natural := 3; --! '0' = full, '1' = half
@@ -197,192 +197,192 @@ PACKAGE gcsg_pkg IS
 
   COMPONENT sens_in_e IS
     GENERIC(
-      deb_cycles_g : positive := deb_cycles_c --! debounce time in clock periods
+      deb_cycles_g : positive := deb_cycles_c -- debounce time in clock periods
     );
     PORT(
-      clk_i : IN std_logic; --! 125 MHz clock
-      rst_i : IN std_logic; --! asynchronous reset, high active
-      sens_i : IN std_logic; --! light gate, '1' = beam blocked
-      pass_o : OUT std_logic --! high for one clock period per interruption
+      clk_i : IN std_logic; -- 125 MHz clock
+      rst_i : IN std_logic; -- asynchronous reset, high active
+      sens_i : IN std_logic; -- light gate, '1' = beam blocked
+      pass_o : OUT std_logic -- high for one clock period per interruption
     );
   END COMPONENT sens_in_e;
 
   COMPONENT per_meas_e IS
     GENERIC(
-      us_div_g : positive := us_div_c; --! clock periods per microsecond
-      timeout_bcd_g : period_t := timeout_bcd_c --! maximum period, BCD
+      us_div_g : positive := us_div_c; -- clock periods per microsecond
+      timeout_bcd_g : period_t := timeout_bcd_c -- maximum period, BCD
     );
     PORT(
-      clk_i : IN std_logic; --! 125 MHz clock
-      rst_i : IN std_logic; --! asynchronous reset, high active
-      pass_i : IN std_logic; --! one pulse per passage, from sens_in
-      period_o : OUT period_t; --! last period in microseconds, BCD
-      per_valid_o : OUT std_logic; --! one pulse: period_o is new
-      timeout_o : OUT std_logic --! one pulse: no period within the limit
+      clk_i : IN std_logic; -- 125 MHz clock
+      rst_i : IN std_logic; -- asynchronous reset, high active
+      pass_i : IN std_logic; -- one pulse per passage, from sens_in
+      period_o : OUT period_t; -- last period in microseconds, BCD
+      per_valid_o : OUT std_logic; -- one pulse: period_o is new
+      timeout_o : OUT std_logic -- one pulse: no period within the limit
     );
   END COMPONENT per_meas_e;
 
   COMPONENT baud_gen_e IS
     PORT(
-      clk_i : IN std_logic; --! 125 MHz clock
-      rst_i : IN std_logic; --! asynchronous reset, high active
-      baud_select_i : IN std_logic; --! '0' = 9600 baud, '1' = 19200 baud
-      baud_tick_o : OUT std_logic --! one clock period high, 16 per bit
+      clk_i : IN std_logic; -- 125 MHz clock
+      rst_i : IN std_logic; -- asynchronous reset, high active
+      baud_select_i : IN std_logic; -- '0' = 9600 baud, '1' = 19200 baud
+      baud_tick_o : OUT std_logic -- one clock period high, 16 per bit
     );
   END COMPONENT baud_gen_e;
 
   COMPONENT uart_tx_e IS
     PORT(
-      clk_i : IN std_logic; --! 125 MHz clock
-      rst_i : IN std_logic; --! asynchronous reset, high active
-      baud_tick_i : IN std_logic; --! one clock period high, 16 per bit
-      tx_data_i : IN uart_byte_t; --! byte to send
-      tx_start_i : IN std_logic; --! one pulse: send tx_data_i
-      tx_line_o : OUT std_logic; --! serial line, '1' when idle
-      tx_done_o : OUT std_logic --! one pulse: the byte is sent
+      clk_i : IN std_logic; -- 125 MHz clock
+      rst_i : IN std_logic; -- asynchronous reset, high active
+      baud_tick_i : IN std_logic; -- one clock period high, 16 per bit
+      tx_data_i : IN uart_byte_t; -- byte to send
+      tx_start_i : IN std_logic; -- one pulse: send tx_data_i
+      tx_line_o : OUT std_logic; -- serial line, '1' when idle
+      tx_done_o : OUT std_logic -- one pulse: the byte is sent
     );
   END COMPONENT uart_tx_e;
 
   COMPONENT uart_rx_e IS
     PORT(
-      clk_i : IN std_logic; --! 125 MHz clock
-      rst_i : IN std_logic; --! asynchronous reset, high active
-      baud_tick_i : IN std_logic; --! one clock period high, 16 per bit
-      rx_line_i : IN std_logic; --! serial line from the PC, asynchronous
-      rx_data_o : OUT uart_byte_t; --! received byte
-      rx_valid_o : OUT std_logic --! one pulse: rx_data_o is new
+      clk_i : IN std_logic; -- 125 MHz clock
+      rst_i : IN std_logic; -- asynchronous reset, high active
+      baud_tick_i : IN std_logic; -- one clock period high, 16 per bit
+      rx_line_i : IN std_logic; -- serial line from the PC, asynchronous
+      rx_data_o : OUT uart_byte_t; -- received byte
+      rx_valid_o : OUT std_logic -- one pulse: rx_data_o is new
     );
   END COMPONENT uart_rx_e;
 
   COMPONENT uart_top_e IS
     PORT(
-      clk_i : IN std_logic; --! 125 MHz clock
-      rst_i : IN std_logic; --! asynchronous reset, high active
-      baud_select_i : IN std_logic; --! '0' = 9600 baud, '1' = 19200 baud
-      rx_line_i : IN std_logic; --! serial line from the PC, asynchronous
-      tx_data_i : IN uart_byte_t; --! byte to send
-      tx_start_i : IN std_logic; --! one pulse: send tx_data_i
-      rx_data_o : OUT uart_byte_t; --! received byte
-      rx_valid_o : OUT std_logic; --! one pulse: rx_data_o is new
-      tx_line_o : OUT std_logic; --! serial line to the PC, '1' when idle
-      tx_done_o : OUT std_logic; --! one pulse: the byte is sent
-      baud_tick_o : OUT std_logic --! baud tick, test output for the scope
+      clk_i : IN std_logic; -- 125 MHz clock
+      rst_i : IN std_logic; -- asynchronous reset, high active
+      baud_select_i : IN std_logic; -- '0' = 9600 baud, '1' = 19200 baud
+      rx_line_i : IN std_logic; -- serial line from the PC, asynchronous
+      tx_data_i : IN uart_byte_t; -- byte to send
+      tx_start_i : IN std_logic; -- one pulse: send tx_data_i
+      rx_data_o : OUT uart_byte_t; -- received byte
+      rx_valid_o : OUT std_logic; -- one pulse: rx_data_o is new
+      tx_line_o : OUT std_logic; -- serial line to the PC, '1' when idle
+      tx_done_o : OUT std_logic; -- one pulse: the byte is sent
+      baud_tick_o : OUT std_logic -- baud tick, test output for the scope
     );
   END COMPONENT uart_top_e;
 
   COMPONENT reg_file_e IS
     PORT(
-      clk_i : IN std_logic; --! 125 MHz clock
-      rst_i : IN std_logic; --! asynchronous reset, high active
-      addr_i : IN reg_addr_t; --! address of the register
-      write_data_i : IN reg_data_t; --! value to write
-      write_enable_i : IN std_logic; --! one pulse: write write_data_i
-      read_data_o : OUT reg_data_t; --! content of the register at addr_i
-      addr_ok_o : OUT std_logic; --! '1': a register is at addr_i
-      writable_o : OUT std_logic; --! '1': the register at addr_i can be written
-      stream_enable_o : OUT std_logic; --! '1' = send the sine values to the PC
-      baud_select_o : OUT std_logic; --! '0' = 9600 baud, '1' = 19200 baud
-      frequency_select_o : OUT std_logic; --! '0' = 1 kHz, '1' = 2 kHz
-      amplitude_select_o : OUT std_logic --! '0' = full, '1' = half
+      clk_i : IN std_logic; -- 125 MHz clock
+      rst_i : IN std_logic; -- asynchronous reset, high active
+      addr_i : IN reg_addr_t; -- address of the register
+      write_data_i : IN reg_data_t; -- value to write
+      write_enable_i : IN std_logic; -- one pulse: write write_data_i
+      read_data_o : OUT reg_data_t; -- content of the register at addr_i
+      addr_ok_o : OUT std_logic; -- '1': a register is at addr_i
+      writable_o : OUT std_logic; -- '1': the register at addr_i can be written
+      stream_enable_o : OUT std_logic; -- bit STREAM of CTRL, not used
+      baud_select_o : OUT std_logic; -- '0' = 9600 baud, '1' = 19200 baud
+      frequency_select_o : OUT std_logic; -- '0' = 1 kHz, '1' = 2 kHz
+      amplitude_select_o : OUT std_logic -- '0' = full, '1' = half
     );
   END COMPONENT reg_file_e;
 
   COMPONENT cmd_dec_e IS
     PORT(
-      clk_i : IN std_logic; --! 125 MHz clock
-      rst_i : IN std_logic; --! asynchronous reset, high active
-      rx_data_i : IN uart_byte_t; --! received character, from uart_top
-      rx_valid_i : IN std_logic; --! one pulse: rx_data_i is new
-      reg_read_data_i : IN reg_data_t; --! content of the register at reg_addr_o
-      reg_addr_ok_i : IN std_logic; --! '1': a register is at reg_addr_o
-      reg_writable_i : IN std_logic; --! '1': that register can be written
-      reply_ack_i : IN std_logic; --! one pulse: tx_seq has taken the reply
-      reg_addr_o : OUT reg_addr_t; --! address of the register, to reg_file
-      reg_write_data_o : OUT reg_data_t; --! value to write
-      reg_write_enable_o : OUT std_logic; --! one pulse: write reg_write_data_o
-      reply_request_o : OUT std_logic; --! '1' until reply_ack_i: a reply waits
-      reply_write_o : OUT std_logic; --! '1' = reply to a write, '0' = to a read
-      reply_addr_o : OUT reg_addr_t; --! address for the reply
-      reply_data_o : OUT reg_data_t; --! value for the reply
-      reply_error_o : OUT error_code_t --! error code, 0 = no error
+      clk_i : IN std_logic; -- 125 MHz clock
+      rst_i : IN std_logic; -- asynchronous reset, high active
+      rx_data_i : IN uart_byte_t; -- received character, from uart_top
+      rx_valid_i : IN std_logic; -- one pulse: rx_data_i is new
+      reg_read_data_i : IN reg_data_t; -- content of the register at reg_addr_o
+      reg_addr_ok_i : IN std_logic; -- '1': a register is at reg_addr_o
+      reg_writable_i : IN std_logic; -- '1': that register can be written
+      reply_ack_i : IN std_logic; -- one pulse: tx_seq has taken the reply
+      reg_addr_o : OUT reg_addr_t; -- address of the register, to reg_file
+      reg_write_data_o : OUT reg_data_t; -- value to write
+      reg_write_enable_o : OUT std_logic; -- one pulse: write reg_write_data_o
+      reply_request_o : OUT std_logic; -- '1' until reply_ack_i: a reply waits
+      reply_write_o : OUT std_logic; -- '1' = reply to a write, '0' = to a read
+      reply_addr_o : OUT reg_addr_t; -- address for the reply
+      reply_data_o : OUT reg_data_t; -- value for the reply
+      reply_error_o : OUT error_code_t -- error code, 0 = no error
     );
   END COMPONENT cmd_dec_e;
 
   COMPONENT tx_seq_e IS
     PORT(
-      clk_i : IN std_logic; --! 125 MHz clock
-      rst_i : IN std_logic; --! asynchronous reset, high active
-      period_i : IN period_t; --! last period in microseconds, BCD
-      per_valid_i : IN std_logic; --! one pulse: period_i is new
-      timeout_i : IN std_logic; --! one pulse: no period within the limit
-      reply_request_i : IN std_logic; --! '1' until reply_ack_o: a reply waits
-      reply_write_i : IN std_logic; --! '1' = reply to a write, '0' = to a read
-      reply_addr_i : IN reg_addr_t; --! address for the reply
-      reply_data_i : IN reg_data_t; --! value for the reply
-      reply_error_i : IN error_code_t; --! error code, 0 = no error
-      tx_done_i : IN std_logic; --! one pulse: the byte is sent, from uart_top
-      reply_ack_o : OUT std_logic; --! one pulse: the reply is sent
-      tx_data_o : OUT uart_byte_t; --! byte to send, to uart_top
-      tx_start_o : OUT std_logic --! one pulse: send tx_data_o
+      clk_i : IN std_logic; -- 125 MHz clock
+      rst_i : IN std_logic; -- asynchronous reset, high active
+      period_i : IN period_t; -- last period in microseconds, BCD
+      per_valid_i : IN std_logic; -- one pulse: period_i is new
+      timeout_i : IN std_logic; -- one pulse: no period within the limit
+      reply_request_i : IN std_logic; -- '1' until reply_ack_o: a reply waits
+      reply_write_i : IN std_logic; -- '1' = reply to a write, '0' = to a read
+      reply_addr_i : IN reg_addr_t; -- address for the reply
+      reply_data_i : IN reg_data_t; -- value for the reply
+      reply_error_i : IN error_code_t; -- error code, 0 = no error
+      tx_done_i : IN std_logic; -- one pulse: the byte is sent, from uart_top
+      reply_ack_o : OUT std_logic; -- one pulse: the reply is sent
+      tx_data_o : OUT uart_byte_t; -- byte to send, to uart_top
+      tx_start_o : OUT std_logic -- one pulse: send tx_data_o
     );
   END COMPONENT tx_seq_e;
 
   COMPONENT sine_gen_e IS
     PORT(
-      clk_i : IN std_logic; --! 125 MHz clock
-      rst_i : IN std_logic; --! asynchronous reset, high active
-      frequency_select_i : IN std_logic; --! '0' = 1 kHz, '1' = 2 kHz
-      amplitude_select_i : IN std_logic; --! '0' = full, '1' = half
-      sine_value_o : OUT sine_value_t --! sine value of the sample now
+      clk_i : IN std_logic; -- 125 MHz clock
+      rst_i : IN std_logic; -- asynchronous reset, high active
+      frequency_select_i : IN std_logic; -- '0' = 1 kHz, '1' = 2 kHz
+      amplitude_select_i : IN std_logic; -- '0' = full, '1' = half
+      sine_value_o : OUT sine_value_t -- sine value of the sample now
     );
   END COMPONENT sine_gen_e;
 
   COMPONENT vga_sync_e IS
     PORT(
-      clk_i : IN std_logic; --! 125 MHz clock
-      rst_i : IN std_logic; --! asynchronous reset, high active
-      hsync_n_o : OUT std_logic; --! horizontal sync, low active
-      vsync_n_o : OUT std_logic; --! vertical sync, low active
-      black_o : OUT std_logic; --! '1': the pixel now is not visible
-      line_count_o : OUT vga_line_count_t; --! line now in the frame
-      pixel_count_o : OUT vga_pixel_count_t --! pixel now in the line
+      clk_i : IN std_logic; -- 125 MHz clock
+      rst_i : IN std_logic; -- asynchronous reset, high active
+      hsync_n_o : OUT std_logic; -- horizontal sync, low active
+      vsync_n_o : OUT std_logic; -- vertical sync, low active
+      black_o : OUT std_logic; -- '1': the pixel now is not visible
+      line_count_o : OUT vga_line_count_t; -- line now in the frame
+      pixel_count_o : OUT vga_pixel_count_t -- pixel now in the line
     );
   END COMPONENT vga_sync_e;
 
   COMPONENT vga_image_e IS
     PORT(
-      clk_i : IN std_logic; --! 125 MHz clock
-      rst_i : IN std_logic; --! asynchronous reset, high active
-      line_count_i : IN vga_line_count_t; --! line now in the frame
-      pixel_count_i : IN vga_pixel_count_t; --! pixel now in the line
-      black_i : IN std_logic; --! '1': the pixel now is not visible
-      frequency_select_i : IN std_logic; --! '0' = 1 kHz, '1' = 2 kHz
-      amplitude_select_i : IN std_logic; --! '0' = full, '1' = half
-      red_o : OUT vga_red_t; --! red value of the pixel
-      green_o : OUT vga_green_t; --! green value of the pixel
-      blue_o : OUT vga_blue_t --! blue value of the pixel
+      clk_i : IN std_logic; -- 125 MHz clock
+      rst_i : IN std_logic; -- asynchronous reset, high active
+      line_count_i : IN vga_line_count_t; -- line now in the frame
+      pixel_count_i : IN vga_pixel_count_t; -- pixel now in the line
+      black_i : IN std_logic; -- '1': the pixel now is not visible
+      frequency_select_i : IN std_logic; -- '0' = 1 kHz, '1' = 2 kHz
+      amplitude_select_i : IN std_logic; -- '0' = full, '1' = half
+      red_o : OUT vga_red_t; -- red value of the pixel
+      green_o : OUT vga_green_t; -- green value of the pixel
+      blue_o : OUT vga_blue_t -- blue value of the pixel
     );
   END COMPONENT vga_image_e;
 
   COMPONENT gcsg_top_e IS
     GENERIC(
-      deb_cycles_g : positive := deb_cycles_c; --! debounce time, clock periods
-      us_div_g : positive := us_div_c; --! clock periods per microsecond
-      timeout_bcd_g : period_t := timeout_bcd_c --! maximum period, BCD
+      deb_cycles_g : positive := deb_cycles_c; -- debounce time, clock periods
+      us_div_g : positive := us_div_c; -- clock periods per microsecond
+      timeout_bcd_g : period_t := timeout_bcd_c -- maximum period, BCD
     );
     PORT(
-      clk_i : IN std_logic; --! 125 MHz clock
-      rst_i : IN std_logic; --! reset button, high active, asynchronous
-      sens_i : IN std_logic; --! light gate, '1' = beam blocked, asynchronous
-      rx_line_i : IN std_logic; --! serial line from the PC, asynchronous
-      tx_line_o : OUT std_logic; --! serial line to the PC, '1' when idle
-      baud_tick_o : OUT std_logic; --! baud tick, test output for the scope
-      sine_value_o : OUT sine_value_t; --! sine value of the sample now
-      hsync_n_o : OUT std_logic; --! horizontal sync, low active
-      vsync_n_o : OUT std_logic; --! vertical sync, low active
-      red_o : OUT vga_red_t; --! red value of the pixel
-      green_o : OUT vga_green_t; --! green value of the pixel
-      blue_o : OUT vga_blue_t --! blue value of the pixel
+      clk_i : IN std_logic; -- 125 MHz clock
+      rst_i : IN std_logic; -- reset button, high active, asynchronous
+      sens_i : IN std_logic; -- light gate, '1' = beam blocked, asynchronous
+      rx_line_i : IN std_logic; -- serial line from the PC, asynchronous
+      tx_line_o : OUT std_logic; -- serial line to the PC, '1' when idle
+      baud_tick_o : OUT std_logic; -- baud tick, test output for the scope
+      sine_value_o : OUT sine_value_t; -- sine value of the sample now
+      hsync_n_o : OUT std_logic; -- horizontal sync, low active
+      vsync_n_o : OUT std_logic; -- vertical sync, low active
+      red_o : OUT vga_red_t; -- red value of the pixel
+      green_o : OUT vga_green_t; -- green value of the pixel
+      blue_o : OUT vga_blue_t -- blue value of the pixel
     );
   END COMPONENT gcsg_top_e;
   

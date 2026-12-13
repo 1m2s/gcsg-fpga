@@ -180,7 +180,7 @@ BEGIN
 
   --! @brief Says if the character is a hexadecimal digit, and gives its value
   hex_digit_p : PROCESS(rx_data_i)
-    --! the character as a number, for the comparisons and the addition
+    -- the character as a number, for the comparisons and the addition
     VARIABLE rx_char_v : unsigned(uart_data_bits_c - 1 DOWNTO 0);
     --unsigned is a vector that vhdl treats as a number so >=,<=,+ work on ot
   BEGIN

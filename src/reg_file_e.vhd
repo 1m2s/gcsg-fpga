@@ -19,7 +19,7 @@ ENTITY reg_file_e IS
     read_data_o : OUT reg_data_t; --! content of the register at addr_i
     addr_ok_o : OUT std_logic; --! '1': a register is at addr_i
     writable_o : OUT std_logic; --! '1': the register at addr_i can be written
-    stream_enable_o : OUT std_logic; --! '1' = send the sine values to the PC
+    stream_enable_o : OUT std_logic; --! bit STREAM of CTRL, not used
     baud_select_o : OUT std_logic; --! '0' = 9600 baud, '1' = 19200 baud
     frequency_select_o : OUT std_logic; --! '0' = 1 kHz, '1' = 2 kHz
     amplitude_select_o : OUT std_logic --! '0' = full, '1' = half

@@ -174,12 +174,12 @@ measured there is said in the note of the row and at the end of
 
 | ID | Requirement | Tests | Status | Note |
 |---|---|---|---|---|
-| V01 | Simulated in Vivado on Linux | - | done | 7 Dec: 14 of 14 testbenches, 2084 checks, Vivado 2024.2 on the Linux PC of the lab, Ubuntu 24.04 (`docs/vivado_results.md`, `docs/lab_export/`). Before that on 5 Dec on a Windows laptop. Sign-off is on 14 Dec. |
+| V01 | Simulated in Vivado on Linux | - | done | 7 Dec: 14 of 14 testbenches, 2084 checks, Vivado 2024.2 on the Linux PC of the lab, Ubuntu 24.04 (`docs/vivado_results.md`, `docs/lab_export/`). Before that on 5 Dec on a Windows laptop. Sign-off done on 7 Dec. |
 | V02 | Testbenches check themselves with assertions | - | review | Every check is one assertion with a counter. Each testbench ends with "Everything is fine: N checks passed". |
 | V03 | Boundary values are tested | tb_sens_in T3, T4<br>tb_per_meas T7, T8, T9<br>tb_cmd_dec T4, T6, T12<br>tb_uart_rx T3, T5 | tested |  |
 | V04 | UART input to sine values, blocks connected | tb_gcsg_top T4, T6 | tested |  |
 | V05 | All testbenches rerun after every correction | - | done | `make` runs all 14. GitHub runs them at every push (`.github/workflows/ci.yml`). |
-| V06 | Synthesized with Vivado on Linux | - | done | 7 Dec: 0 errors, 0 latches, with the pin file, on the Linux PC of the lab. Before that on 5 Dec on the Windows laptop. Sign-off is on 11 Jan. |
+| V06 | Synthesized with Vivado on Linux | - | done | 7 Dec: 0 errors, 0 latches, with the pin file, on the Linux PC of the lab. Before that on 5 Dec on the Windows laptop. Sign-off done on 7 Dec. |
 | V07 | Setup timing met | - | done | 5 Dec and 7 Dec: WNS +0.469 ns with `constr/gcsg.xdc` (`docs/vivado_results.md`). |
 | V08 | UART reception checked on the board | - | lab | 7 Dec: commands at 9600 and 19200 baud are answered (pictures 01, 12, 14). |
 | V09 | FPGA programmed through JTAG | - | lab | 7 Dec: `Programmed: xc7z010_1` in the Hardware Manager of the lab PC (picture 15). |

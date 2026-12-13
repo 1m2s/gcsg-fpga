@@ -317,7 +317,7 @@ BEGIN
   --! @brief The character at the place of the counter: letter, digit, CR, LF
   tx_data_p : PROCESS(char_count_s, message_digit_count_s, message_letter_s,
     digit_s)
-    --! the digit as a number, for the comparison and the subtraction
+    -- the digit as a number, for the comparison and the subtraction
     VARIABLE digit_v : unsigned(hex_digit_width_c - 1 DOWNTO 0);
   BEGIN
     digit_v := unsigned(digit_s);

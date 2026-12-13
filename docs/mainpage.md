@@ -149,7 +149,8 @@ digraph messages {
 All numbers are hexadecimal, except the BCD digits of P. The PC ends a
 command with CR, and the FPGA ignores LF. Every message of the FPGA ends
 with CR LF. The other error codes are E1 (letter not W or R), E2 (wrong
-length or not a digit), E3 (too long) and E4 (no such register).
+length or not a digit), E3 (too long), E4 (no such register) and E5
+(value out of range).
 
 ## Blocks
 

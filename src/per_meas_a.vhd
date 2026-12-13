@@ -181,8 +181,8 @@ BEGIN
 
   --! @brief Adds 1 to the BCD value at every microsecond tick
   bcd_count_p : PROCESS(clk_i, rst_i)
-    VARIABLE bcd_carry_v : std_logic; --! '1': this digit must count
-    --! one digit, taken out of bcd_count_s
+    VARIABLE bcd_carry_v : std_logic; -- '1': this digit must count
+    -- one digit, taken out of bcd_count_s
     VARIABLE bcd_digit_v : unsigned(bcd_digit_width_c - 1 DOWNTO 0);
   BEGIN
     IF (rst_i = '1') THEN

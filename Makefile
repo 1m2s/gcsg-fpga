@@ -4,6 +4,7 @@
 # Build Targets:
 #      all             - compile every block, elaborate gcsg_top_e (default)
 #      tb_uart_top_br  - run the UART testbench of P. Princejot
+#      regblock_tb     - run the Registers testbench of S. Puthur Jose
 #      clean           - remove the nvc library
 #
 # Optional Switches:
@@ -30,23 +31,40 @@ DATAPATH = blocks/datapath/src/gpio_debounce_e.vhdl \
            blocks/datapath/src/datapath_top_e.vhdl \
            blocks/datapath/src/datapath_top_a.vhdl
 
-# Top: the package needs uart_p, so it comes after the UART
+# Registers of S. Puthur Jose, in his compile order (README.md)
+REGISTERS = blocks/registers/src/regpkg_p.vhd \
+            blocks/registers/src/regfile_e.vhd \
+            blocks/registers/src/regfile_a.vhd \
+            blocks/registers/src/regctrl_e.vhd \
+            blocks/registers/src/regctrl_a.vhd \
+            blocks/registers/src/regblock_e.vhd \
+            blocks/registers/src/regblock_a.vhd
+
+# Top: the package needs uart_p and regpkg_p, so it comes after the UART
+# and the Registers
 TOP = src/gcsg_pkg.vhd \
       src/rst_sync_e.vhd src/rst_sync_a.vhd \
       src/gcsg_top_e.vhd src/gcsg_top_a.vhd
 
-.PHONY: all tb_uart_top_br clean
+.PHONY: all tb_uart_top_br regblock_tb clean
 
 # Compiles all files in order and builds the whole design, no simulation
 all:
 	@echo "== gcsg_top_e"
-	@nvc --std=$(STD) -a $(UART) $(DATAPATH) $(TOP) -e gcsg_top_e
+	@nvc --std=$(STD) -a $(UART) $(DATAPATH) $(REGISTERS) $(TOP) \
+	  -e gcsg_top_e
 
 # The testbench of the UART block as it was delivered, it checks itself
 tb_uart_top_br:
 	@echo "== tb_uart_top_br_e"
 	@nvc --std=$(STD) -a $(UART) blocks/uart/tb_uart_top_br.vhd \
 	  -e tb_uart_top_br_e -r
+
+# The testbench of the Registers block as it was delivered, it checks itself
+regblock_tb:
+	@echo "== regblock_tb"
+	@nvc --std=$(STD) -a $(REGISTERS) blocks/registers/tb/regblock_tb.vhd \
+	  -e regblock_tb -r
 
 # work/ is the library folder nvc creates
 clean:

@@ -1,0 +1,22 @@
+% Register table for the specification. Needs \usepackage{booktabs}
+\begin{table}[htbp]
+  \centering
+  \caption{Register map of the register block (8-bit registers, 4-bit address)}
+  \label{tab:registermap}
+  \begin{tabular}{@{}llllp{6.5cm}@{}}
+    \toprule
+    \textbf{Addr} & \textbf{Name} & \textbf{Access} & \textbf{Reset} & \textbf{Bit description} \\
+    \midrule
+    0x0 & CTRL        & RW & 0x00 & bit0 SINE\_EN, bit1 STREAM\_EN, bit2 MEAS\_START, bit7..3 reserved \\
+    0x1 & FREQ\_L     & RW & 0x00 & bit7..0 sine phase increment, low byte \\
+    0x2 & FREQ\_H     & RW & 0x01 & bit7..0 sine phase increment, high byte \\
+    0x3 & AMPL        & RW & 0x7F & bit7..0 sine amplitude \\
+    0x4 & PHASE       & RW & 0x00 & bit7..0 sine phase offset \\
+    0x5--0x7 & --     & RW & 0x00 & reserved \\
+    0x8 & STATUS      & RO & --   & bit0 MEAS\_BUSY, bit1 MEAS\_VALID, bit7..2 reserved \\
+    0x9--0xC & PERIOD\_0..3 & RO & -- & pendulum period counter, byte 0 = LSB \\
+    0xD & SINE\_SAMPLE & RO & -- & bit7..0 current sine sample \\
+    0xE--0xF & --     & RO & --   & reserved \\
+    \bottomrule
+  \end{tabular}
+\end{table}

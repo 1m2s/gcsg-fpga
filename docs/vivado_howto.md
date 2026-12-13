@@ -4,11 +4,12 @@ One script runs the whole flow: `scripts/run_gcsg.tcl`. Its commands
 are typed into the Tcl Console of the Vivado window. This way ran on
 5 Dec 2026 in Vivado 2024.2 on Windows, all steps PASS. On Linux the
 commands are the same and only the path differs. On 7 Dec 2026 the
-board was programmed from Vivado 2024.2 on the Ubuntu lab PC
-(`docs/lab_results.md`); the table of a whole run on Linux is not in
-the repo.
+whole run was made in Vivado 2024.2 on the Ubuntu lab PC, all steps
+PASS, and the board was programmed there (`docs/lab_results.md`). The
+summary files of that run are in `docs/lab_export/`.
 
-The numbers on this page are from that run. The full results are in
+The numbers on this page are from the run on Windows; the run on
+Linux gave the same numbers. The full results are in
 `docs/vivado_results.md`.
 
 ## 1. What is needed

@@ -45,8 +45,8 @@ run on the board in the lab. The simulation tests are those of 5 Dec
 
 6 of the tested requirements are built in a changed form. 30 requirements
 have a lab part (the word lab in the status). All 30 were run on the
-board on 7 Dec. V01 and V06 are open in one point: the run in Vivado
-was on Windows, not on Linux. What was not
+board on 7 Dec. V01 and V06 were run in Vivado on the Linux PC of the
+lab on 7 Dec. What was not
 measured there is said in the note of the row and at the end of
 `docs/lab_results.md`.
 
@@ -174,13 +174,13 @@ measured there is said in the note of the row and at the end of
 
 | ID | Requirement | Tests | Status | Note |
 |---|---|---|---|---|
-| V01 | Simulated in Vivado on Linux | - | done, open | 5 Dec: 14 of 14 testbenches, 2084 checks, Vivado 2024.2 on a Windows laptop (`docs/vivado_results.md`). The lab PC has Ubuntu and Vivado 2024.2 (picture 15); the table of a run there is not in the repo. Sign-off is on 14 Dec. |
+| V01 | Simulated in Vivado on Linux | - | done | 7 Dec: 14 of 14 testbenches, 2084 checks, Vivado 2024.2 on the Linux PC of the lab, Ubuntu 24.04 (`docs/vivado_results.md`, `docs/lab_export/`). Before that on 5 Dec on a Windows laptop. Sign-off is on 14 Dec. |
 | V02 | Testbenches check themselves with assertions | - | review | Every check is one assertion with a counter. Each testbench ends with "Everything is fine: N checks passed". |
 | V03 | Boundary values are tested | tb_sens_in T3, T4<br>tb_per_meas T7, T8, T9<br>tb_cmd_dec T4, T6, T12<br>tb_uart_rx T3, T5 | tested |  |
 | V04 | UART input to sine values, blocks connected | tb_gcsg_top T4, T6 | tested |  |
 | V05 | All testbenches rerun after every correction | - | done | `make` runs all 14. GitHub runs them at every push (`.github/workflows/ci.yml`). |
-| V06 | Synthesized with Vivado on Linux | - | done, open | 5 Dec: 0 errors, 0 latches, with the pin file, on the Windows laptop. Linux: as V01. |
-| V07 | Setup timing met | - | done | 5 Dec: WNS +0.469 ns with `constr/gcsg.xdc` (`docs/vivado_results.md`). |
+| V06 | Synthesized with Vivado on Linux | - | done | 7 Dec: 0 errors, 0 latches, with the pin file, on the Linux PC of the lab. Before that on 5 Dec on the Windows laptop. Sign-off is on 11 Jan. |
+| V07 | Setup timing met | - | done | 5 Dec and 7 Dec: WNS +0.469 ns with `constr/gcsg.xdc` (`docs/vivado_results.md`). |
 | V08 | UART reception checked on the board | - | lab | 7 Dec: commands at 9600 and 19200 baud are answered (pictures 01, 12, 14). |
 | V09 | FPGA programmed through JTAG | - | lab | 7 Dec: `Programmed: xc7z010_1` in the Hardware Manager of the lab PC (picture 15). |
 | V10 | Internal signals visible on the running board | - | lab | Optional. The design has test pins instead: `baud_tick_o` and `sine_value_o`. 7 Dec: bit 7 and bit 6 of `sine_value_o` on the oscilloscope (pictures 03, 06, 08, 10). |
@@ -188,7 +188,7 @@ measured there is said in the note of the row and at the end of
 | V14 | Sensor signal checked on the board | - | lab | 7 Dec: as S04. |
 | V15 | VGA output checked on the board | - | lab | 7 Dec: pictures 02, 04, 07, 16. |
 | V16 | UART input to the displayed sine, blocks connected | tb_gcsg_top T5, T8 | tested |  |
-| V17 | Hold timing met | - | done | 5 Dec: WHS +0.122 ns. As V07. |
+| V17 | Hold timing met | - | done | 5 Dec and 7 Dec: WHS +0.122 ns. As V07. |
 | V18 | UART transmission checked on the board | - | lab | 7 Dec: periods and replies at 9600 and 19200 baud (pictures 11, 13). |
 
 ## Tests that no requirement names

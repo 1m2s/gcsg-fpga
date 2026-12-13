@@ -146,7 +146,7 @@ Picture 11, 12:08:
 
 Picture 13, 12:11: `W0100` sets the FPGA back to 9600 baud. Ctrl+C:
 `Periods: 48, timeouts: 0, replies: 4, ignored lines: 0`. The program
-is started again without a baud rate (`serial port at 9600 baud`) and
+is started again with `9600` (`serial port at 9600 baud`) and
 the periods and g come as before.
 
 ## Rejected commands
@@ -217,6 +217,6 @@ Picture 14, 12:13:
 - The signal of the light gate on the oscilloscope (level and
   polarity).
 - The table of `gcsg_all` (simulation, synthesis, timing) on the lab
-  PC. The numbers of `docs/vivado_results.md` are from the Windows
-  laptop, 5 Dec.
+  PC. It is not in a picture; its summary files are in
+  `docs/lab_export/` and its numbers in `docs/vivado_results.md`.
 - The STREAM bit (CTRL bit 0). It is stored and used by nothing.

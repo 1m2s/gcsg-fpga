@@ -1,9 +1,14 @@
-# Vivado results (5 Dec 2026)
+# Vivado results (7 Dec 2026)
 
 Vivado 2024.2, xc7z010clg400-1, 125 MHz, `constr/gcsg.xdc` with the
-clock, 32 pins and the timing exceptions. Run on a Windows laptop on
-5 Dec 2026 at 21:38, with `gcsg_all` of `scripts/run_gcsg.tcl` in the
-Vivado window: setup, sim, synth, impl, bit and export all PASS.
+clock, 32 pins and the timing exceptions. Run on the Linux PC of the
+lab (Ubuntu 24.04.5 LTS) on 7 Dec 2026, with `gcsg_all` of
+`scripts/run_gcsg.tcl`: setup, sim, synth, impl, bit and export all
+PASS. The summary files of this run are in `docs/lab_export/`.
+
+The first run was on a Windows laptop on 5 Dec 2026 at 21:38, with the
+same files. It gave the same numbers. The four pictures on this page
+are from that run.
 
 ## Simulation: 14 of 14 pass, 0 failed
 

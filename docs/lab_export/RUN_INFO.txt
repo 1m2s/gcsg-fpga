@@ -1,0 +1,5 @@
+GCSG run, 2026-12-07 11:55
+Vivado 2024.2, part xc7z010clg400-1, top gcsg_top_e
+Operating system Linux 6.8.0-149-generic x86_64, Ubuntu 24.04.5 LTS
+Folder /home/lstud/gcsg_lab/gcsg
+29 design files, 14 testbenches, 1 constraint file

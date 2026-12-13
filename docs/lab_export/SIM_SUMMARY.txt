@@ -1,0 +1,16 @@
+PASS            tb_rst_sync_e   got 16         want 16
+PASS            tb_reg_file_e   got 114        want 114
+PASS            tb_vga_image_e  got 132        want 132
+PASS            tb_sens_in_e    got 172        want 172
+PASS            tb_tx_seq_e     got 152        want 152
+PASS            tb_cmd_dec_e    got 279        want 279
+PASS            tb_per_meas_e   got 190        want 190
+PASS            tb_baud_gen_e   got 59         want 59
+PASS            tb_sine_gen_e   got 61         want 61
+PASS            tb_uart_top_e   got 121        want 121
+PASS            tb_uart_tx_e    got 321        want 321
+PASS            tb_uart_rx_e    got 124        want 124
+PASS            tb_vga_sync_e   got 126        want 126
+PASS            tb_gcsg_top_e   got 217        want 217
+
+14 of 14 pass, 2084 checks

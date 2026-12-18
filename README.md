@@ -156,7 +156,7 @@ printf 'W0104\r' > /dev/ttyUSB0
 
 ## Not built
 
-- Sine values to the PC (requirements ST01 to ST05). The STREAM bit
-  is stored and used by nothing.
+- Sine values to the PC (requirements ST01 to ST05, dropped). The
+  STREAM bit is stored and used by nothing.
 - Phase of the sine (SG04, dropped).
 - Sine that follows the pendulum (E01, optional).

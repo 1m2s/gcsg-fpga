@@ -37,10 +37,10 @@ run on the board in the lab. The simulation tests are those of 5 Dec
 | open | 0 |
 | lab | 9 |
 | PC | 4 |
-| not built | 6 |
+| not built | 1 |
 | not met | 0 |
 | not needed | 1 |
-| dropped | 2 |
+| dropped | 7 |
 | all | 81 |
 
 6 of the tested requirements are built in a changed form. 30 requirements
@@ -148,11 +148,11 @@ measured there is said in the note of the row and at the end of
 
 | ID | Requirement | Tests | Status | Note |
 |---|---|---|---|---|
-| ST01 | Sine values sent to the PC | - | not built | No message S. At 1 kHz the values do not fit on the line (960 bytes per second at 9600 baud). Open with Prof. Siggelkow. |
-| ST02 | Each sent sine value is complete | - | not built | As ST01. |
-| ST03 | Rate that the baud rate can carry | - | not built | As ST01. |
-| ST04 | PC knows the time of each value | - | not built | As ST01. |
-| ST05 | PC finds gaps in the values | - | not built | As ST01. |
+| ST01 | Sine values sent to the PC | - | dropped | No message S. At 1 kHz the values do not fit on the line (960 bytes per second at 9600 baud). Not needed (decision of 13 Dec). |
+| ST02 | Each sent sine value is complete | - | dropped | As ST01. |
+| ST03 | Rate that the baud rate can carry | - | dropped | As ST01. |
+| ST04 | PC knows the time of each value | - | dropped | As ST01. |
+| ST05 | PC finds gaps in the values | - | dropped | As ST01. |
 
 ## VGA
 
